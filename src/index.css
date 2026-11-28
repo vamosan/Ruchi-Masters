@@ -333,5 +333,32 @@
 .poster-poll-bg {
   background: linear-gradient(112deg, #ff2e88 0%, #ff2e88 53%, #1d5bff 53.3%, #1d5bff 100%);
 }
+
+/* Chunky High-Contrast Mouse-Friendly Horizontal Roster Scrollbar */
+.roster-scrollbar {
+  scrollbar-width: auto;
+  scrollbar-color: #ff6a17 #dfd8ca;
+}
+.roster-scrollbar::-webkit-scrollbar {
+  height: 14px;
+}
+.roster-scrollbar::-webkit-scrollbar-track {
+  background: #dfd8ca;
+  border-radius: 999px;
+  border: 2px solid #0b0b0f;
+}
+.roster-scrollbar::-webkit-scrollbar-thumb {
+  background: #ff6a17;
+  border-radius: 999px;
+  border: 2px solid #0b0b0f;
+  cursor: grab;
+}
+.roster-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #0b0b0f;
+}
+.roster-scrollbar::-webkit-scrollbar-thumb:active {
+  cursor: grabbing;
+}
+
 .ball-wicket { background-color: #e11d48; color: #ffffff; font-weight: 900; }
 .ball-extra { background-color: #d97706; color: #fffbeb; font-weight: 700; border: 1px solid #f59e0b; }

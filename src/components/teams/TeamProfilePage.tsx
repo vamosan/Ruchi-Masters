@@ -30,11 +30,16 @@ import {
   Maximize2,
   X,
   Video,
-  ExternalLink
+  ExternalLink,
+  GripVertical,
+  Award,
+  Sparkles,
+  Image as ImageIcon,
+  ArrowUpDown
 } from 'lucide-react';
-import { Team, Player, PlayerRole, BattingStyle, BowlingStyle, TeamSocialPost } from '../../types/cricket';
+import { Team, Player, PlayerRole, BattingStyle, BowlingStyle, TeamSocialPost, TeamTitleEntry } from '../../types/cricket';
 import { useTournament } from '../../context/TournamentContext';
-import { processPlayerPhoto, processBannerPhoto } from '../../utils/imageUtils';
+import { processPlayerPhoto, processBannerPhoto, processLogoPhoto } from '../../utils/imageUtils';
 import { detectSocialPlatform, parseYouTubeUrl, parseInstagramUrl, normalizeExternalUrl } from '../../utils/socialMedia';
 import { EditTeamModal } from './EditTeamModal';
 import { HoloTiltCard } from '../common/HoloTiltCard';
@@ -66,7 +71,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   const isAuthorized = canEditTeam(team.id);
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
-  const [activeTabKey, setActiveTabKey] = useState<'squad' | 'overview' | 'matches' | 'media'>('squad');
+  const [activeTabKey, setActiveTabKey] = useState<'squad' | 'titles' | 'overview' | 'matches' | 'media'>('squad');
   const [squadLayout, setSquadLayout] = useState<'carousel' | 'grid'>('carousel');
   const [showEditModal, setShowEditModal] = useState(false);
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -81,6 +86,23 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   const [socialPostTitle, setSocialPostTitle] = useState('');
   const [socialPostError, setSocialPostError] = useState('');
   const [showAddVideoForm, setShowAddVideoForm] = useState(false);
+
+  // Drag-and-Drop Player Order & Carousel Scroll State
+  const [isReorderMode, setIsReorderMode] = useState(false);
+  const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
+  const [dragOverPlayerId, setDragOverPlayerId] = useState<string | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Titles & History Form State
+  const [showAddTitleForm, setShowAddTitleForm] = useState(false);
+  const [titleName, setTitleName] = useState('');
+  const [titleYear, setTitleYear] = useState(String(new Date().getFullYear()));
+  const [titleTournament, setTitleTournament] = useState('');
+  const [titleResult, setTitleResult] = useState<TeamTitleEntry['result']>('champion');
+  const [titleOpponent, setTitleOpponent] = useState('');
+  const [titleCaptain, setTitleCaptain] = useState('');
+  const [titleNotes, setTitleNotes] = useState('');
+  const [titlePhoto, setTitlePhoto] = useState('');
   const [photoPosX, setPhotoPosX] = useState<number>(team.teamPhotoPosX ?? 50);
   const [photoPosY, setPhotoPosY] = useState<number>(team.teamPhotoPosY ?? 35);
   const [photoZoom, setPhotoZoom] = useState<number>(team.teamPhotoZoom ?? 1);
@@ -120,40 +142,239 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   const viceCaptain = team.players.find(p => p.isViceCaptain || p.id === team.viceCaptainId);
   const [captainSignName, setCaptainSignName] = useState(captain?.name || team.managerName || 'Team Captain');
 
-  // Trophy Cabinet honors (custom club overrides + Hall of Fame records)
-  const { trophySummary, hasTrophies } = useMemo(() => {
-    if (team.trophyCabinet && team.trophyCabinet.trim()) {
-      return { trophySummary: team.trophyCabinet.trim(), hasTrophies: true };
-    }
+  // Combined Titles & History (Official Hall of Fame + Club Custom History)
+  const combinedTitles = useMemo(() => {
     const normalizedName = team.name.trim().toLowerCase();
-    const titlesWon = hallOfFame.filter(
-      h => h.championTeamId === team.id || h.championTeamName.trim().toLowerCase() === normalizedName
-    );
-    const runnerUps = hallOfFame.filter(
-      h => h.runnerUpTeamName && h.runnerUpTeamName.trim().toLowerCase() === normalizedName
-    );
+    const official: (TeamTitleEntry & { isOfficial?: boolean })[] = [];
+
+    hallOfFame.forEach((h) => {
+      if (h.championTeamId === team.id || h.championTeamName.trim().toLowerCase() === normalizedName) {
+        official.push({
+          id: `hof-champ-${h.id}`,
+          title: `${h.editionName || 'Ruchi Masters T20'} Champions`,
+          year: String(h.year),
+          tournament: h.editionName || 'Ruchi Masters T20',
+          result: 'champion',
+          opponent: h.runnerUpTeamName ? `Defeated ${h.runnerUpTeamName}${h.margin ? ` (${h.margin})` : ''}` : h.margin,
+          captain: h.captainName,
+          notes: h.highestRunScorer ? `Top Scorer: ${h.highestRunScorer}` : h.story || undefined,
+          photoUrl: h.trophyPhotoUrl,
+          isOfficial: true,
+        });
+      } else if (h.runnerUpTeamName && h.runnerUpTeamName.trim().toLowerCase() === normalizedName) {
+        official.push({
+          id: `hof-ru-${h.id}`,
+          title: `${h.editionName || 'Ruchi Masters T20'} Finalists`,
+          year: String(h.year),
+          tournament: h.editionName || 'Ruchi Masters T20',
+          result: 'runner_up',
+          opponent: `Final vs ${h.championTeamName}`,
+          isOfficial: true,
+        });
+      }
+    });
+
+    const custom = (team.titlesHistory || []).map(item => ({ ...item, isOfficial: false }));
+    return [...custom, ...official].sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+  }, [team.id, team.name, team.titlesHistory, hallOfFame]);
+
+  // Trophy Cabinet honors (custom club overrides + Titles History + Hall of Fame records)
+  const { trophySummary, hasTrophies, championshipCount, runnerUpCount } = useMemo(() => {
+    const champs = combinedTitles.filter(t => t.result === 'champion');
+    const runnerUps = combinedTitles.filter(t => t.result === 'runner_up');
+
+    if (team.trophyCabinet && team.trophyCabinet.trim() && combinedTitles.length === 0) {
+      return {
+        trophySummary: team.trophyCabinet.trim(),
+        hasTrophies: true,
+        championshipCount: 1,
+        runnerUpCount: 0,
+      };
+    }
 
     const badges: string[] = [];
-    if (titlesWon.length > 0) {
-      badges.push(
-        titlesWon.length === 1
-          ? `${titlesWon[0].year} Champions`
-          : `${titlesWon.length}× Champions (${titlesWon.map(t => t.year).join(', ')})`
-      );
+    if (champs.length > 0) {
+      badges.push(champs.length === 1 ? `1 TITLE (${champs[0].year})` : `${champs.length}× CHAMPIONS`);
     }
-    if (runnerUps.length > 0) {
-      badges.push(`Runner-Up (${runnerUps.map(r => r.year).join(', ')})`);
+    if (runnerUps.length > 0 && champs.length === 0) {
+      badges.push(`${runnerUps.length}× RUNNER-UP`);
     }
+    if (badges.length === 0 && combinedTitles.length > 0) {
+      badges.push(`${combinedTitles.length} HONORS`);
+    }
+
     return {
-      trophySummary: badges.length > 0 ? badges.join(' · ') : '0 Titles',
-      hasTrophies: badges.length > 0,
+      trophySummary: badges.length > 0 ? badges.join(' · ') : '0 TITLES',
+      hasTrophies: combinedTitles.length > 0,
+      championshipCount: champs.length,
+      runnerUpCount: runnerUps.length,
     };
-  }, [team.id, team.name, team.trophyCabinet, hallOfFame]);
+  }, [team.trophyCabinet, combinedTitles]);
 
   // Filter matches involving this club
   const teamMatches = matches.filter(m => m.teamAId === team.id || m.teamBId === team.id);
   const verifiedCount = team.players.filter(p => p.isAuthenticated).length;
   const hasImageCrest = Boolean(team.logo && (team.logo.startsWith('http') || team.logo.startsWith('data:')));
+
+  const nameScale = team.nameScale ?? 1.15;
+  const heroPhotoStyle: 'framed' | 'background' = team.heroPhotoStyle || 'background';
+
+  const handleStepNameScale = (delta: number) => {
+    if (!isAuthorized) return;
+    const next = Number(Math.max(0.75, Math.min(1.65, nameScale + delta)).toFixed(2));
+    updateTeam({ ...team, nameScale: next });
+  };
+
+  const handleToggleHeroPhotoStyle = () => {
+    if (!isAuthorized) return;
+    updateTeam({
+      ...team,
+      heroPhotoStyle: heroPhotoStyle === 'background' ? 'framed' : 'background',
+    });
+  };
+
+  const handleDirectTeamLogo = async (file: File) => {
+    try {
+      const base64 = await processLogoPhoto(file);
+      updateTeam({ ...team, logo: base64 });
+    } catch (err) {
+      console.error(err);
+      alert('Could not upload team logo. Please choose a PNG or JPG image.');
+    }
+  };
+
+  // Mouse wheel horizontal scrolling & progress tracking for Squad Carousel
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el || squadLayout !== 'carousel' || activeTabKey !== 'squad') return;
+
+    const updateProgress = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      setScrollProgress(maxScroll > 0 ? Math.round((el.scrollLeft / maxScroll) * 100) : 0);
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        const atStart = el.scrollLeft <= 1 && e.deltaY < 0;
+        const atEnd = el.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
+        if (!atStart && !atEnd) {
+          e.preventDefault();
+          el.scrollLeft += e.deltaY * 1.15;
+          updateProgress();
+        }
+      }
+    };
+
+    updateProgress();
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    el.addEventListener('scroll', updateProgress, { passive: true });
+    return () => {
+      el.removeEventListener('wheel', handleWheel);
+      el.removeEventListener('scroll', updateProgress);
+    };
+  }, [squadLayout, activeTabKey, team.id, team.players.length]);
+
+  const handleScrubCarousel = (pct: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll > 0) {
+      el.scrollLeft = (pct / 100) * maxScroll;
+      setScrollProgress(pct);
+    }
+  };
+
+  const getBaseSortedPlayers = (playersList: Player[]) => {
+    if (team.useCustomPlayerOrder) return [...playersList];
+    return [...playersList].sort((a, b) => {
+      if (a.isCaptain && !b.isCaptain) return -1;
+      if (!a.isCaptain && b.isCaptain) return 1;
+      if (a.isViceCaptain && !b.isViceCaptain) return -1;
+      if (!a.isViceCaptain && b.isViceCaptain) return 1;
+      return ((b.mvpPoints || 0) - (a.mvpPoints || 0)) || ((b.runsScored || 0) - (a.runsScored || 0));
+    });
+  };
+
+  const handleReorderPlayers = (sourceId: string, targetId: string) => {
+    if (!isAuthorized || !sourceId || !targetId || sourceId === targetId) return;
+    const ordered = getBaseSortedPlayers(team.players);
+    const fromIdx = ordered.findIndex(p => p.id === sourceId);
+    const toIdx = ordered.findIndex(p => p.id === targetId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const [moved] = ordered.splice(fromIdx, 1);
+    ordered.splice(toIdx, 0, moved);
+    updateTeam({
+      ...team,
+      players: ordered,
+      useCustomPlayerOrder: true,
+    });
+  };
+
+  const handleNudgePlayer = (playerId: string, delta: -1 | 1) => {
+    if (!isAuthorized) return;
+    const ordered = getBaseSortedPlayers(team.players);
+    const idx = ordered.findIndex(p => p.id === playerId);
+    const nextIdx = idx + delta;
+    if (idx === -1 || nextIdx < 0 || nextIdx >= ordered.length) return;
+    const [moved] = ordered.splice(idx, 1);
+    ordered.splice(nextIdx, 0, moved);
+    updateTeam({
+      ...team,
+      players: ordered,
+      useCustomPlayerOrder: true,
+    });
+  };
+
+  const handleResetPlayerOrder = () => {
+    if (!isAuthorized) return;
+    updateTeam({
+      ...team,
+      useCustomPlayerOrder: false,
+    });
+  };
+
+  const handleAddTitleEntry = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAuthorized || !titleName.trim()) return;
+    const entry: TeamTitleEntry = {
+      id: `title-${Date.now()}`,
+      title: titleName.trim(),
+      year: titleYear.trim() || String(new Date().getFullYear()),
+      tournament: titleTournament.trim() || undefined,
+      result: titleResult,
+      opponent: titleOpponent.trim() || undefined,
+      captain: titleCaptain.trim() || captain?.name || undefined,
+      notes: titleNotes.trim() || undefined,
+      photoUrl: titlePhoto || undefined,
+    };
+    updateTeam({
+      ...team,
+      titlesHistory: [entry, ...(team.titlesHistory || [])],
+    });
+    setTitleName('');
+    setTitleTournament('');
+    setTitleOpponent('');
+    setTitleCaptain('');
+    setTitleNotes('');
+    setTitlePhoto('');
+    setShowAddTitleForm(false);
+  };
+
+  const handleDeleteTitleEntry = (titleId: string) => {
+    if (!isAuthorized) return;
+    if (!window.confirm('Remove this title from team history?')) return;
+    updateTeam({
+      ...team,
+      titlesHistory: (team.titlesHistory || []).filter(t => t.id !== titleId),
+    });
+  };
+
+  const hasRealPlayerPhoto = (p: Player) => {
+    const src = p.photoUrl || p.avatar || '';
+    return Boolean(src) && !src.includes('photo-1534528741775-53994a69daeb');
+  };
 
   const scrollCarousel = (dir: 'prev' | 'next') => {
     const el = carouselRef.current;
@@ -432,44 +653,117 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
       ? team.primaryColor
       : '#1d5bff';
 
+  const displayedPlayers = getBaseSortedPlayers(filteredPlayers);
+  const heroPhotoSrc =
+    team.teamPhotoUrl ||
+    team.bannerUrl ||
+    'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1600&q=80';
+
+  const heroTitleFontSize = `clamp(${Math.round(52 * nameScale)}px, ${(7.6 * nameScale).toFixed(2)}vw, ${Math.round(112 * nameScale)}px)`;
+
   return (
     <div className="w-full min-h-screen bg-[#f4efe6] text-[#0b0b0f] animate-in fade-in duration-300">
-      {/* FULL-BLEED MATCHDAY POSTER SPLIT TEAM HERO (Flush Under Navbar — Exact Concept B Layout) */}
-      <section className="relative w-full overflow-hidden bg-[#0b0b0f] text-white border-b-[3px] border-[#0b0b0f]">
-        {/* Top ~54% Vibrant Club Color Band with Halftone Fade */}
+      {/* FULL-BLEED MATCHDAY POSTER HERO (Supports Cinematic Background Fade OR Oversized Framed Squad Photo) */}
+      <section
+        ref={heroPhotoStyle === 'background' ? photoBoxRef : undefined}
+        onPointerDown={heroPhotoStyle === 'background' ? handlePhotoPointerDown : undefined}
+        onPointerMove={heroPhotoStyle === 'background' ? handlePhotoPointerMove : undefined}
+        onPointerUp={heroPhotoStyle === 'background' ? handlePhotoPointerUp : undefined}
+        onPointerCancel={heroPhotoStyle === 'background' ? handlePhotoPointerUp : undefined}
+        className={`relative w-full overflow-hidden bg-[#0b0b0f] text-white border-b-[3px] border-[#0b0b0f] ${
+          heroPhotoStyle === 'background'
+            ? 'min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] flex flex-col justify-between'
+            : ''
+        } ${
+          heroPhotoStyle === 'background' && isAdjustingPhoto
+            ? 'cursor-grab active:cursor-grabbing touch-none select-none'
+            : ''
+        }`}
+      >
+        {heroPhotoStyle === 'background' ? (
+          <>
+            {/* Full-Bleed Faded Squad Background Photograph — Crisp & Prominent on Right, Smooth Fade Behind Name on Left */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0b0b0f]">
+              <img
+                src={heroPhotoSrc}
+                alt={team.name}
+                draggable={false}
+                style={{
+                  objectPosition: `${photoPosX}% ${photoPosY}%`,
+                  transform: `scale(${photoZoom})`,
+                  transformOrigin: `${photoPosX}% ${photoPosY}%`,
+                }}
+                className={`w-full h-full ${
+                  photoFit === 'contain' ? 'object-contain object-right' : 'object-cover'
+                } ${isAdjustingPhoto ? 'transition-none' : 'transition-transform duration-700'}`}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  (e.target as HTMLImageElement).src =
+                    'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1600&q=80';
+                }}
+              />
+              {/* Smooth Left-to-Right Fade so Team Photo Shines Brightly on Right While Text & Logo Pop on Left */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(96deg, #0b0b0f 0%, rgba(11, 11, 15, 0.90) 24%, rgba(11, 11, 15, 0.52) 45%, rgba(11, 11, 15, 0.12) 66%, rgba(11, 11, 15, 0.03) 100%)`,
+                }}
+              />
+              {/* Club Color Atmospheric Glow Top-Left */}
+              <div
+                className="absolute inset-0 opacity-75"
+                style={{
+                  background: `radial-gradient(ellipse 56% 78% at 6% 14%, ${heroAccentColor}cc 0%, transparent 70%)`,
+                }}
+              />
+              {/* Subtle Bottom Vignette for Chips & Controls */}
+              <div
+                className="absolute inset-x-0 bottom-0 h-28"
+                style={{
+                  background: 'linear-gradient(to top, rgba(11, 11, 15, 0.85) 0%, transparent 100%)',
+                }}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Top ~54% Vibrant Club Color Band with Halftone Fade (Framed Mode) */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[54%]"
+              style={{ backgroundColor: heroAccentColor }}
+            >
+              <div className="absolute inset-0 poster-halftone-light opacity-55" />
+              <div
+                className="absolute inset-x-0 bottom-0 h-16"
+                style={{
+                  background: 'linear-gradient(to bottom, transparent, rgba(11, 11, 15, 0.35))',
+                }}
+              />
+            </div>
+            <div
+              className="pointer-events-none absolute left-0 bottom-0 w-72 h-32 opacity-30 poster-halftone-light"
+              style={{
+                background: `radial-gradient(ellipse at 0% 100%, ${heroAccentColor} 0%, transparent 72%)`,
+              }}
+            />
+            <div
+              className="pointer-events-none absolute right-0 bottom-0 w-72 h-32 opacity-30 poster-halftone-light"
+              style={{
+                background: `radial-gradient(ellipse at 100% 100%, ${heroAccentColor} 0%, transparent 72%)`,
+              }}
+            />
+          </>
+        )}
+
+        {/* Slim Floating Utility Bar */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-[54%]"
-          style={{ backgroundColor: heroAccentColor }}
+          className="relative z-20 max-w-[1320px] w-full mx-auto px-5 sm:px-8 pt-3.5 pb-1 flex flex-wrap items-center justify-between gap-2.5"
+          onPointerDown={(e) => e.stopPropagation()}
         >
-          <div className="absolute inset-0 poster-halftone-light opacity-55" />
-          <div
-            className="absolute inset-x-0 bottom-0 h-16"
-            style={{
-              background: 'linear-gradient(to bottom, transparent, rgba(11, 11, 15, 0.35))',
-            }}
-          />
-        </div>
-
-        {/* Bottom-Left & Bottom-Right Subtle Halftone Blue Glow on Black Band */}
-        <div
-          className="pointer-events-none absolute left-0 bottom-0 w-72 h-32 opacity-30 poster-halftone-light"
-          style={{
-            background: `radial-gradient(ellipse at 0% 100%, ${heroAccentColor} 0%, transparent 72%)`,
-          }}
-        />
-        <div
-          className="pointer-events-none absolute right-0 bottom-0 w-72 h-32 opacity-30 poster-halftone-light"
-          style={{
-            background: `radial-gradient(ellipse at 100% 100%, ${heroAccentColor} 0%, transparent 72%)`,
-          }}
-        />
-
-        {/* Slim Floating Utility Bar Directly Over the Color Band */}
-        <div className="relative z-20 max-w-[1320px] mx-auto px-5 sm:px-8 pt-3.5 pb-1 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0b0b0f]/65 hover:bg-[#0b0b0f] border border-white/25 text-[11px] font-black uppercase tracking-wider text-white transition-colors cursor-pointer backdrop-blur-sm"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0b0b0f]/75 hover:bg-[#0b0b0f] border border-white/25 text-[11px] font-black uppercase tracking-wider text-white transition-colors cursor-pointer backdrop-blur-sm"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All Squads</span>
@@ -478,12 +772,12 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
             {isAuthorized && (
               <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b0b0f]/80 border border-[#ff6a17]/70 text-[10px] font-mono font-bold text-[#ff6a17]">
                 <ShieldCheck className="w-3 h-3" />
-                <span>{currentUser.role === 'admin' ? 'ADMIN EDIT MODE' : 'CAPTAIN EDIT ACCESS'}</span>
+                <span>{currentUser.role === 'admin' ? 'ADMIN EDIT' : 'CAPTAIN ACCESS'}</span>
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <select
               value={team.id}
               onChange={(e) => {
@@ -491,7 +785,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 if (found) onSelectTeam(found);
               }}
               aria-label="Switch Team"
-              className="px-3 py-1 rounded-full border border-white/25 bg-[#0b0b0f]/65 hover:bg-[#0b0b0f] text-white font-bold text-[11px] outline-none cursor-pointer backdrop-blur-sm"
+              className="px-3 py-1 rounded-full border border-white/25 bg-[#0b0b0f]/75 hover:bg-[#0b0b0f] text-white font-bold text-[11px] outline-none cursor-pointer backdrop-blur-sm"
             >
               {teams.map(t => (
                 <option key={t.id} value={t.id} className="bg-[#0b0b0f] text-white">
@@ -502,19 +796,54 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
 
             {isAuthorized ? (
               <>
+                {/* Team Name Size Quick Controls (A- / A+) */}
+                <div
+                  className="inline-flex items-center rounded-full bg-[#0b0b0f]/80 border border-white/25 p-0.5 text-[10px] font-black text-white backdrop-blur-sm"
+                  title="Adjust Team Name Size"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleStepNameScale(-0.1)}
+                    className="px-2 py-0.5 rounded-full hover:bg-white/15 transition-colors cursor-pointer"
+                    aria-label="Decrease Team Name Size"
+                  >
+                    A-
+                  </button>
+                  <span className="px-1 text-white/50 font-mono text-[9px]">{Math.round(nameScale * 100)}%</span>
+                  <button
+                    type="button"
+                    onClick={() => handleStepNameScale(0.1)}
+                    className="px-2 py-0.5 rounded-full hover:bg-[#ff6a17] hover:text-[#0b0b0f] transition-colors cursor-pointer"
+                    aria-label="Increase Team Name Size"
+                  >
+                    A+
+                  </button>
+                </div>
+
+                {/* Hero Photo Mode Toggle (BG Fade vs Poster Frame) */}
+                <button
+                  type="button"
+                  onClick={handleToggleHeroPhotoStyle}
+                  className="px-2.5 py-1 rounded-full bg-[#0b0b0f]/80 hover:bg-white text-white hover:text-[#0b0b0f] border border-white/25 font-black text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer backdrop-blur-sm"
+                  title="Switch between Full Background Fade and Framed Squad Card"
+                >
+                  <ImageIcon className="w-3 h-3 text-[#ff6a17]" />
+                  <span>{heroPhotoStyle === 'background' ? 'Framed Card' : 'BG Fade'}</span>
+                </button>
+
                 <button
                   onClick={() => setShowEditModal(true)}
-                  className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-black text-[11px] flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-black text-[11px] flex items-center gap-1 transition-all cursor-pointer"
                 >
                   <Edit3 className="w-3 h-3" />
-                  <span>Edit Team</span>
+                  <span>Edit</span>
                 </button>
                 <label
                   htmlFor="team-direct-photo-upload"
-                  className="cursor-pointer px-3 py-1 rounded-full bg-[#ff6a17] hover:bg-white text-[#0b0b0f] font-black text-[11px] flex items-center gap-1.5 transition-all"
+                  className="cursor-pointer px-3 py-1 rounded-full bg-[#ff6a17] hover:bg-white text-[#0b0b0f] font-black text-[11px] flex items-center gap-1 transition-all"
                 >
                   <Camera className="w-3 h-3" />
-                  <span>Photo</span>
+                  <span>Squad Pic</span>
                   <input
                     id="team-direct-photo-upload"
                     type="file"
@@ -539,42 +868,125 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
           </div>
         </div>
 
-        {/* Main Hero Grid: Giant Team Wordmark + Season 05 Stamp + Outlined Chips Left | Orange Polygon Squad Photo Right */}
-        <div className="relative z-10 max-w-[1320px] mx-auto px-5 sm:px-8 pt-3 pb-7 sm:pb-9 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
-          {/* LEFT COLUMN (7 Cols): Straddling Wordmark + Overlapping Circular Season 05 Stamp + Outlined White Chips */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="relative pt-1 pl-6 sm:pl-9">
-              {/* Rotated Circular Orange SEASON 05 Sticker Overlapping Lower-Left of Title */}
-              <div className="absolute left-0 bottom-0 sm:bottom-1 z-20 w-[62px] h-[62px] sm:w-[76px] sm:h-[76px] rounded-full bg-[#ff6a17] text-[#0b0b0f] -rotate-12 shadow-[0_6px_18px_rgba(0,0,0,0.55)] flex flex-col items-center justify-center select-none border-2 border-[#0b0b0f]">
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.14em] leading-none">SEASON</span>
-                <span className="font-stadium text-[30px] sm:text-[38px] leading-[0.82] mt-0.5">05</span>
-              </div>
+        {/* Main Hero Content */}
+        <div
+          className={`relative z-10 max-w-[1320px] w-full mx-auto px-5 sm:px-8 ${
+            heroPhotoStyle === 'background'
+              ? 'pt-10 pb-8 sm:pt-14 sm:pb-10 flex flex-col justify-end flex-1'
+              : 'pt-3 pb-7 sm:pb-9 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8'
+          }`}
+        >
+          {/* CLUB IDENTITY BLOCK: Logo Upload Crest + Adjustable Giant Team Name + Outlined Info Chips */}
+          <div
+            className={
+              heroPhotoStyle === 'background'
+                ? 'max-w-2xl space-y-5'
+                : 'lg:col-span-5 space-y-5'
+            }
+          >
+            {/* Team Logo Crest + Giant Team Name (No Season Sticker Covering Name!) */}
+            <div className="flex items-center gap-4 sm:gap-5">
+              {(hasImageCrest || isAuthorized) && (
+                <div className="shrink-0">
+                  {isAuthorized ? (
+                    <label
+                      htmlFor="team-direct-logo-upload"
+                      className={`group relative flex flex-col items-center justify-center rounded-2xl cursor-pointer transition-all overflow-hidden ${
+                        hasImageCrest
+                          ? 'w-20 h-20 sm:w-24 sm:h-24 bg-white/15 backdrop-blur-md border-2 border-white/40 hover:border-[#ff6a17] p-2 shadow-xl'
+                          : 'w-20 h-20 sm:w-24 sm:h-24 bg-[#0b0b0f]/60 hover:bg-[#ff6a17] border-2 border-dashed border-white/45 hover:border-[#0b0b0f] text-white hover:text-[#0b0b0f]'
+                      }`}
+                      title={hasImageCrest ? 'Click to change team logo' : 'Upload team logo'}
+                      onPointerDown={(e) => e.stopPropagation()}
+                    >
+                      {hasImageCrest ? (
+                        <>
+                          <img
+                            src={team.logo}
+                            alt={`${team.name} logo`}
+                            className="w-full h-full object-contain drop-shadow"
+                          />
+                          <div className="absolute inset-0 bg-[#0b0b0f]/75 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-black uppercase gap-1">
+                            <Upload className="w-4 h-4 text-[#ff6a17]" />
+                            <span>Logo</span>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center gap-1 px-2 text-center">
+                          <Upload className="w-5 h-5" />
+                          <span className="text-[10px] font-black uppercase tracking-wider leading-tight">
+                            Upload Logo
+                          </span>
+                        </div>
+                      )}
+                      <input
+                        id="team-direct-logo-upload"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files && e.target.files[0];
+                          if (f) handleDirectTeamLogo(f);
+                        }}
+                      />
+                    </label>
+                  ) : hasImageCrest ? (
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/15 backdrop-blur-md border-2 border-white/40 p-2 shadow-xl flex items-center justify-center">
+                      <img
+                        src={team.logo}
+                        alt={`${team.name} logo`}
+                        className="w-full h-full object-contain drop-shadow"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              )}
 
-              <h1 className="font-stadium text-[#f4efe6] text-[62px] sm:text-[92px] lg:text-[112px] leading-[0.83] tracking-[-0.015em] drop-shadow-[0_6px_0_rgba(11,11,15,0.65)] break-words">
-                {team.name}
-              </h1>
+              <div className="min-w-0">
+                <h1
+                  style={{ fontSize: heroTitleFontSize }}
+                  className="font-stadium text-[#f4efe6] leading-[0.84] tracking-[-0.015em] drop-shadow-[0_6px_0_rgba(11,11,15,0.75)] break-words"
+                >
+                  {team.name}
+                </h1>
+                {team.slogan && (
+                  <p className="text-xs sm:text-sm font-bold text-white/80 mt-2 drop-shadow">
+                    {team.slogan}
+                  </p>
+                )}
+              </div>
             </div>
 
-            {/* Single Clean Row of Outlined White Pill Chips Directly on the Black Band */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pl-1 sm:pl-9 pt-1">
-              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+            {/* Crisp Row of Outlined White Pill Chips (Trophy Chip Jumps to Titles & History!) */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f]/90 border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight backdrop-blur-sm">
                 CAPTAIN: {captain?.name || 'TBD'}
               </span>
 
-              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f]/90 border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight backdrop-blur-sm">
                 VC: {viceCaptain?.name || 'TBD'}
               </span>
 
-              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight inline-flex items-center gap-1.5">
-                <Trophy className={`w-3.5 h-3.5 shrink-0 ${hasTrophies ? 'text-[#ff6a17]' : 'text-white/75'}`} />
+              <button
+                type="button"
+                onClick={() => setActiveTabKey('titles')}
+                onPointerDown={(e) => e.stopPropagation()}
+                className={`px-3.5 py-1 rounded-full border-[1.5px] font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] leading-tight inline-flex items-center gap-1.5 transition-colors cursor-pointer backdrop-blur-sm ${
+                  hasTrophies
+                    ? 'bg-[#ff6a17] border-[#ff6a17] text-[#0b0b0f] hover:bg-white hover:border-white'
+                    : 'bg-[#0b0b0f]/90 border-white/85 text-white hover:bg-[#ff6a17] hover:text-[#0b0b0f] hover:border-[#ff6a17]'
+                }`}
+                title="View Titles & Team History"
+              >
+                <Trophy className="w-3.5 h-3.5 shrink-0" />
                 <span>{trophySummary}</span>
-              </span>
+              </button>
 
-              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f]/90 border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight backdrop-blur-sm">
                 HOME GROUND: {team.homeGround || 'TBD'}
               </span>
 
-              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f]/90 border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight backdrop-blur-sm">
                 {team.players.length} PLAYERS
               </span>
 
@@ -601,191 +1013,226 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
             </div>
           </div>
 
-          {/* RIGHT COLUMN (5 Cols): Bold Orange Polygon-Framed Squad Photo Breaking Across Blue/Black Split */}
-          <div className="lg:col-span-5 relative">
-            {/* Vibrant Signal Orange Polygon Backing Frame (Concept B Signature) */}
-            <div
-              className={`relative p-[9px] sm:p-[11px] bg-[#ff6a17] shadow-[0_18px_40px_rgba(0,0,0,0.55)] transition-all ${
-                isAdjustingPhoto ? 'rounded-2xl' : 'poster-squad-frame'
-              }`}
-            >
+          {/* FRAMED MODE: OVERSIZED ORANGE POSTER SQUAD PHOTO (7 Cols — Much Bigger!) */}
+          {heroPhotoStyle === 'framed' && (
+            <div className="lg:col-span-7 relative">
               <div
-                ref={photoBoxRef}
-                onPointerDown={handlePhotoPointerDown}
-                onPointerMove={handlePhotoPointerMove}
-                onPointerUp={handlePhotoPointerUp}
-                onPointerCancel={handlePhotoPointerUp}
-                onClick={() => {
-                  if (isAdjustingPhoto) return;
-                  if (isAuthorized) {
-                    document.getElementById('team-direct-photo-upload')?.click();
-                  } else {
-                    openAuthModal(team.id);
-                  }
-                }}
-                className={`relative min-h-[235px] sm:min-h-[275px] lg:min-h-[290px] overflow-hidden group bg-[#0b0b0f] ${
-                  isAdjustingPhoto
-                    ? 'rounded-xl cursor-grab active:cursor-grabbing touch-none select-none ring-2 ring-white'
-                    : 'poster-squad-cut cursor-pointer'
+                className={`relative p-[10px] sm:p-[12px] bg-[#ff6a17] shadow-[0_18px_40px_rgba(0,0,0,0.55)] transition-all ${
+                  isAdjustingPhoto ? 'rounded-2xl' : 'poster-squad-frame'
                 }`}
               >
-                <img
-                  src={team.teamPhotoUrl || team.bannerUrl || 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80'}
-                  alt={team.name}
-                  draggable={false}
-                  style={{
-                    objectPosition: `${photoPosX}% ${photoPosY}%`,
-                    transform: `scale(${photoZoom})`,
-                    transformOrigin: `${photoPosX}% ${photoPosY}%`,
+                <div
+                  ref={photoBoxRef}
+                  onPointerDown={handlePhotoPointerDown}
+                  onPointerMove={handlePhotoPointerMove}
+                  onPointerUp={handlePhotoPointerUp}
+                  onPointerCancel={handlePhotoPointerUp}
+                  onClick={() => {
+                    if (isAdjustingPhoto) return;
+                    if (isAuthorized) {
+                      document.getElementById('team-direct-photo-upload')?.click();
+                    } else {
+                      openAuthModal(team.id);
+                    }
                   }}
-                  className={`absolute inset-0 w-full h-full ${
-                    photoFit === 'contain' ? 'object-contain' : 'object-cover'
-                  } ${
-                    isAdjustingPhoto ? 'transition-none' : 'group-hover:scale-[1.03] transition-transform duration-500'
+                  className={`relative min-h-[300px] sm:min-h-[370px] lg:min-h-[410px] overflow-hidden group bg-[#0b0b0f] ${
+                    isAdjustingPhoto
+                      ? 'rounded-xl cursor-grab active:cursor-grabbing touch-none select-none ring-2 ring-white'
+                      : 'poster-squad-cut cursor-pointer'
                   }`}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80';
-                  }}
-                />
+                >
+                  <img
+                    src={heroPhotoSrc}
+                    alt={team.name}
+                    draggable={false}
+                    style={{
+                      objectPosition: `${photoPosX}% ${photoPosY}%`,
+                      transform: `scale(${photoZoom})`,
+                      transformOrigin: `${photoPosX}% ${photoPosY}%`,
+                    }}
+                    className={`absolute inset-0 w-full h-full ${
+                      photoFit === 'contain' ? 'object-contain' : 'object-cover'
+                    } ${
+                      isAdjustingPhoto ? 'transition-none' : 'group-hover:scale-[1.03] transition-transform duration-500'
+                    }`}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      (e.target as HTMLImageElement).src =
+                        'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1600&q=80';
+                    }}
+                  />
 
-                {isAdjustingPhoto ? (
-                  <>
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-[#0b0b0f]/90 border border-[#ff6a17] text-[11px] font-bold text-white flex items-center gap-1.5 whitespace-nowrap shadow-lg"
-                    >
-                      <Move className="w-3.5 h-3.5 text-[#ff6a17]" />
-                      <span>Drag photo or slide below to fit everyone</span>
+                  {!isAdjustingPhoto && (
+                    <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5">
+                      {isAuthorized && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsAdjustingPhoto(true);
+                          }}
+                          className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/90 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border border-white/30 text-[11px] font-black flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <Move className="w-3.5 h-3.5" />
+                          <span>Move / Fit</span>
+                        </button>
+                      )}
+                      <span className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/90 border border-white/30 text-[11px] font-black text-white flex items-center gap-1">
+                        <Camera className="w-3.5 h-3.5 text-[#ff6a17]" />
+                        <span>{isAuthorized ? 'Change' : 'Captain'}</span>
+                      </span>
                     </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      className="absolute bottom-2.5 left-2.5 right-2.5 z-20 p-2.5 rounded-xl bg-[#0b0b0f]/95 backdrop-blur-md border border-white/20 shadow-2xl space-y-2 cursor-default"
-                    >
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-slate-200">
-                        <label className="flex items-center gap-1.5">
-                          <span className="w-12 shrink-0 font-bold text-slate-300">X Pos</span>
-                          <input
-                            type="range"
-                            min={0}
-                            max={100}
-                            value={Math.round(photoPosX)}
-                            onChange={(e) => setPhotoPosX(Number(e.target.value))}
-                            className="w-full accent-[#ff6a17] cursor-pointer"
-                          />
-                        </label>
-                        <label className="flex items-center gap-1.5">
-                          <span className="w-12 shrink-0 font-bold text-slate-300">Y Pos</span>
-                          <input
-                            type="range"
-                            min={0}
-                            max={100}
-                            value={Math.round(photoPosY)}
-                            onChange={(e) => setPhotoPosY(Number(e.target.value))}
-                            className="w-full accent-[#ff6a17] cursor-pointer"
-                          />
-                        </label>
-                        <label className="flex items-center gap-1.5">
-                          <span className="w-10 shrink-0 font-bold text-slate-300">Zoom</span>
-                          <input
-                            type="range"
-                            min={1}
-                            max={1.6}
-                            step={0.05}
-                            value={photoZoom}
-                            onChange={(e) => setPhotoZoom(Number(e.target.value))}
-                            className="w-full accent-[#ff6a17] cursor-pointer"
-                          />
-                        </label>
-                      </div>
+          {/* BACKGROUND FADE MODE: Floating Move/Fit & Photo Controls at Bottom-Right */}
+          {heroPhotoStyle === 'background' && !isAdjustingPhoto && (
+            <div
+              className="absolute bottom-4 right-5 sm:right-8 z-20 flex items-center gap-2"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              {isAuthorized && (
+                <button
+                  type="button"
+                  onClick={() => setIsAdjustingPhoto(true)}
+                  className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/85 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border border-white/30 text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-sm"
+                >
+                  <Move className="w-3.5 h-3.5" />
+                  <span>Move / Fit Backdrop</span>
+                </button>
+              )}
+              {isAuthorized && (
+                <button
+                  type="button"
+                  onClick={() => document.getElementById('team-direct-photo-upload')?.click()}
+                  className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/85 hover:bg-white text-white hover:text-[#0b0b0f] border border-white/30 text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-sm"
+                >
+                  <Camera className="w-3.5 h-3.5 text-[#ff6a17]" />
+                  <span>Change Photo</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/15">
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPhotoFit(photoFit === 'cover' ? 'contain' : 'cover');
-                              if (photoFit === 'cover') setPhotoZoom(1);
-                            }}
-                            className={`px-2 py-1 rounded-lg text-[10px] font-black flex items-center gap-1 border transition-colors cursor-pointer ${
-                              photoFit === 'contain'
-                                ? 'bg-[#ff6a17] text-[#0b0b0f] border-[#ff6a17]'
-                                : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
-                            }`}
-                          >
-                            <Maximize2 className="w-3 h-3" />
-                            <span>{photoFit === 'contain' ? 'Full Pic' : 'Fit Entire Pic'}</span>
-                          </button>
+        {/* Shared Interactive Photo Position / Zoom / Fit Bar (Works in Both BG Fade & Framed Modes!) */}
+        {isAdjustingPhoto && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="relative z-30 max-w-[1320px] w-full mx-auto px-5 sm:px-8 pb-5"
+          >
+            <div className="p-3.5 rounded-2xl bg-[#0b0b0f]/95 backdrop-blur-md border-2 border-[#ff6a17] shadow-2xl space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white font-bold">
+                <span className="inline-flex items-center gap-1.5 text-[#ff6a17]">
+                  <Move className="w-3.5 h-3.5" />
+                  Drag anywhere on the photo or adjust sliders below to frame your squad
+                </span>
+                <span className="font-mono text-white/60">
+                  X:{Math.round(photoPosX)}% · Y:{Math.round(photoPosY)}% · {photoZoom.toFixed(2)}×
+                </span>
+              </div>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPhotoPosX(50);
-                              setPhotoPosY(35);
-                              setPhotoZoom(1);
-                              setPhotoFit('cover');
-                            }}
-                            className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-bold flex items-center gap-1 border border-white/20 cursor-pointer"
-                          >
-                            <RotateCcw className="w-3 h-3" />
-                            <span>Reset</span>
-                          </button>
-                        </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-slate-200">
+                <label className="flex items-center gap-2">
+                  <span className="w-16 shrink-0 font-bold text-slate-300">Left–Right</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(photoPosX)}
+                    onChange={(e) => setPhotoPosX(Number(e.target.value))}
+                    className="w-full accent-[#ff6a17] cursor-pointer"
+                  />
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="w-16 shrink-0 font-bold text-slate-300">Up–Down</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(photoPosY)}
+                    onChange={(e) => setPhotoPosY(Number(e.target.value))}
+                    className="w-full accent-[#ff6a17] cursor-pointer"
+                  />
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="w-12 shrink-0 font-bold text-slate-300">Zoom</span>
+                  <input
+                    type="range"
+                    min={1}
+                    max={1.6}
+                    step={0.05}
+                    value={photoZoom}
+                    onChange={(e) => setPhotoZoom(Number(e.target.value))}
+                    className="w-full accent-[#ff6a17] cursor-pointer"
+                  />
+                </label>
+              </div>
 
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={handleCancelPhotoFrame}
-                            className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <X className="w-3 h-3" />
-                            <span>Cancel</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleSavePhotoFrame}
-                            className="px-2.5 py-1 rounded-lg bg-[#ff6a17] hover:bg-white text-[#0b0b0f] text-[10px] font-black flex items-center gap-1 cursor-pointer"
-                          >
-                            <Check className="w-3 h-3" />
-                            <span>Save</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 opacity-85 group-hover:opacity-100 transition-opacity">
-                    {isAuthorized && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsAdjustingPhoto(true);
-                        }}
-                        className="px-2.5 py-1 rounded-full bg-[#0b0b0f]/90 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border border-white/30 text-[10px] font-black flex items-center gap-1 transition-all cursor-pointer"
-                      >
-                        <Move className="w-3 h-3" />
-                        <span>Move / Fit</span>
-                      </button>
-                    )}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/15">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhotoFit(photoFit === 'cover' ? 'contain' : 'cover');
+                      if (photoFit === 'cover') setPhotoZoom(1);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 border transition-colors cursor-pointer ${
+                      photoFit === 'contain'
+                        ? 'bg-[#ff6a17] text-[#0b0b0f] border-[#ff6a17]'
+                        : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+                    }`}
+                  >
+                    <Maximize2 className="w-3 h-3" />
+                    <span>{photoFit === 'contain' ? 'Showing Full Pic' : 'Fit Entire Pic'}</span>
+                  </button>
 
-                    <span className="px-2.5 py-1 rounded-full bg-[#0b0b0f]/90 border border-white/30 text-[10px] font-black text-white flex items-center gap-1">
-                      <Camera className="w-3 h-3 text-[#ff6a17]" />
-                      <span>{isAuthorized ? 'Change' : 'Captain'}</span>
-                    </span>
-                  </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhotoPosX(50);
+                      setPhotoPosY(35);
+                      setPhotoZoom(1);
+                      setPhotoFit('cover');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold flex items-center gap-1 border border-white/20 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleCancelPhotoFrame}
+                    className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                    <span>Cancel</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSavePhotoFrame}
+                    className="px-3.5 py-1 rounded-lg bg-[#ff6a17] hover:bg-white text-[#0b0b0f] text-[11px] font-black flex items-center gap-1 cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Save Position</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* WARM CREAM POSTER BODY BELOW HERO */}
       <div className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-6 pb-14 space-y-8">
-        {/* Sleek Low-Profile Profile Sub-Navigation */}
+        {/* Profile Sub-Navigation (Includes New Titles & History Tab!) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button
@@ -798,6 +1245,18 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
             >
               <Users className="w-3.5 h-3.5" />
               <span>Squad Roster ({team.players.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTabKey('titles')}
+              className={'px-3.5 py-1.5 rounded-full font-black uppercase tracking-wider text-[11px] border-2 border-[#0b0b0f] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ' + (
+                activeTabKey === 'titles'
+                  ? 'bg-[#ff6a17] text-[#0b0b0f] shadow-[2px_2px_0px_#0b0b0f]'
+                  : 'bg-white/80 text-[#0b0b0f] hover:bg-[#ff6a17]'
+              )}
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              <span>Titles &amp; History ({combinedTitles.length})</span>
             </button>
 
             <button
@@ -838,26 +1297,26 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
           </div>
 
           <span className="text-[11px] font-mono font-bold text-[#575252] hidden sm:inline">
-            {verifiedCount}/{team.players.length} Verified · Tap any trading card for full stats &amp; photo fit
+            {verifiedCount}/{team.players.length} Verified · Scroll wheel or drag bar to browse squad
           </span>
         </div>
 
-        {/* TAB 1: SQUAD ROSTER + REELS & VIDEOS (Directly on Warm Cream — Exact Mockup Layout) */}
+        {/* TAB 1: SQUAD ROSTER + REELS & VIDEOS */}
         {activeTabKey === 'squad' && (
           <div className="space-y-10">
-            {/* SQUAD ROSTER SECTION — Direct on Cream (No Heavy Box Wrapper) */}
+            {/* SQUAD ROSTER SECTION — Bigger Collector Cards, Visible Orange Scrollbar, Wheel Scroll & Drag-to-Reorder */}
             <section className="space-y-4">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
                 <div className="flex items-baseline gap-3">
-                  <h2 className="font-stadium text-[38px] sm:text-[44px] leading-[0.88] text-[#0b0b0f] tracking-tight">
+                  <h2 className="font-stadium text-[40px] sm:text-[48px] leading-[0.88] text-[#0b0b0f] tracking-tight">
                     SQUAD ROSTER
                   </h2>
                   <span className="text-xs font-mono font-bold text-[#575252]">
-                    {filteredPlayers.length} PLAYERS
+                    {displayedPlayers.length} PLAYERS
                   </span>
                 </div>
 
-                {/* Sleek Inline Controls Directly on Cream */}
+                {/* Inline Controls Directly on Cream */}
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 text-[#575252] absolute left-3 top-2.5" />
@@ -894,25 +1353,31 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                     <option value="pending">Pending</option>
                   </select>
 
-                  {squadLayout === 'carousel' && (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => scrollCarousel('prev')}
-                        aria-label="Previous Players"
-                        className="w-8 h-8 rounded-full border-2 border-[#0b0b0f] bg-white hover:bg-[#0b0b0f] hover:text-white text-[#0b0b0f] flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => scrollCarousel('next')}
-                        aria-label="Next Players"
-                        className="w-8 h-8 rounded-full border-2 border-[#0b0b0f] bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
+                  {isAuthorized && (
+                    <button
+                      type="button"
+                      onClick={() => setIsReorderMode(v => !v)}
+                      className={`px-3 py-1.5 rounded-full border-2 border-[#0b0b0f] text-[11px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer ${
+                        isReorderMode
+                          ? 'bg-[#1d5bff] text-white shadow-[2px_2px_0px_#0b0b0f]'
+                          : 'bg-white text-[#0b0b0f] hover:bg-[#0b0b0f] hover:text-white'
+                      }`}
+                      title="Drag & drop player cards to change squad display order"
+                    >
+                      <ArrowUpDown className="w-3.5 h-3.5" />
+                      <span>{isReorderMode ? 'Done Ordering' : 'Reorder'}</span>
+                    </button>
+                  )}
+
+                  {isAuthorized && team.useCustomPlayerOrder && (
+                    <button
+                      type="button"
+                      onClick={handleResetPlayerOrder}
+                      className="px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-200 border border-[#0b0b0f]/25 text-[10px] font-bold text-[#575252] cursor-pointer"
+                      title="Reset back to default Captain/MVP sort"
+                    >
+                      Auto-Sort
+                    </button>
                   )}
 
                   <div className="flex items-center bg-white p-0.5 rounded-full border-2 border-[#0b0b0f]">
@@ -954,201 +1419,416 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 </div>
               </div>
 
-              {/* Compact 4-Across Holographic Collectible Trading-Card Deck */}
-              <div className="relative">
+              {isAuthorized && isReorderMode && (
+                <div className="px-4 py-2.5 rounded-xl bg-[#1d5bff] text-white border-2 border-[#0b0b0f] shadow-[4px_4px_0px_#0b0b0f] flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                  <span className="inline-flex items-center gap-2">
+                    <GripVertical className="w-4 h-4 shrink-0" />
+                    Drag and drop any player card onto another card (or use the ← / → buttons) to set your exact squad lineup order. Saved automatically!
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsReorderMode(false)}
+                    className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] font-black text-[11px] uppercase cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              )}
+
+              {/* Bigger, Richer Collector Holographic Trading-Card Deck with Visible Chunky Scrollbar + Drag Reorder */}
+              <div className="relative group/deck">
+                {/* Floating Left / Right Quick-Scroll Buttons on Slider */}
+                {squadLayout === 'carousel' && displayedPlayers.length > 3 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => scrollCarousel('prev')}
+                      aria-label="Scroll Squad Left"
+                      className="hidden sm:flex absolute -left-3 top-[42%] -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-[#0b0b0f] hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border-2 border-white shadow-xl items-center justify-center transition-all cursor-pointer"
+                    >
+                      <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollCarousel('next')}
+                      aria-label="Scroll Squad Right"
+                      className="hidden sm:flex absolute -right-3 top-[42%] -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] shadow-xl items-center justify-center transition-all cursor-pointer"
+                    >
+                      <ChevronRight className="w-6 h-6" />
+                    </button>
+                  </>
+                )}
+
                 <div
                   ref={carouselRef}
                   className={
                     squadLayout === 'carousel'
-                      ? 'flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pt-1 px-0.5'
-                      : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'
+                      ? 'roster-scrollbar flex gap-5 overflow-x-auto scroll-smooth pb-5 pt-1.5 px-1'
+                      : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5'
                   }
                 >
-                  {[...filteredPlayers]
-                    .sort((a, b) => {
-                      if (a.isCaptain && !b.isCaptain) return -1;
-                      if (!a.isCaptain && b.isCaptain) return 1;
-                      return ((b.mvpPoints || 0) - (a.mvpPoints || 0)) || ((b.runsScored || 0) - (a.runsScored || 0));
-                    })
-                    .map((player) => {
-                      const isBowler = player.role === 'fast_bowler' || player.role === 'spin_bowler';
-                      const paddedJersey = String(player.jerseyNumber ?? 0).padStart(2, '0');
-                      return (
-                        <div
-                          key={player.id}
-                          className={
-                            squadLayout === 'carousel'
-                              ? 'w-[260px] sm:w-[292px] shrink-0 snap-start'
-                              : 'w-full'
-                          }
-                        >
-                          <HoloTiltCard
-                            isSpecial={player.isCaptain}
-                            className="h-full cursor-pointer group"
-                            onClick={() => setEnlargedPlayer(player)}
-                          >
-                            {/* Exact Concept B Bright Holographic Trading Card */}
-                            <div
-                              className={`h-full poster-holo-card ${
-                                player.isCaptain ? 'poster-holo-card-captain' : ''
-                              }`}
-                            >
-                              <div className="bg-white text-[#0b0b0f] rounded-[10px] overflow-hidden flex flex-col justify-between h-full border border-[#0b0b0f]/20">
-                                {/* Upper Crisp White Stage: Giant Jersey # Left + Framed Portrait Right */}
-                                <div className="relative h-36 sm:h-40 bg-gradient-to-br from-[#ffffff] via-[#fafafa] to-[#eef2ff] overflow-hidden">
-                                  {/* Minimal Top-Left Captain / VC / WK Micro-Tag */}
-                                  {(player.isCaptain || player.isViceCaptain || player.isWicketKeeper) && (
-                                    <div className="absolute top-2 left-2 z-20 flex items-center gap-1">
-                                      {player.isCaptain && (
-                                        <span className="px-1.5 py-0.5 rounded bg-[#ff6a17] text-[#0b0b0f] text-[9px] font-black uppercase leading-none">
-                                          C
-                                        </span>
-                                      )}
-                                      {player.isViceCaptain && !player.isCaptain && (
-                                        <span className="px-1.5 py-0.5 rounded bg-[#1d5bff] text-white text-[9px] font-black uppercase leading-none">
-                                          VC
-                                        </span>
-                                      )}
-                                      {player.isWicketKeeper && (
-                                        <span className="px-1.5 py-0.5 rounded bg-[#7c2ae8] text-white text-[9px] font-black uppercase leading-none">
-                                          WK
-                                        </span>
-                                      )}
-                                    </div>
-                                  )}
+                  {displayedPlayers.map((player, index) => {
+                    const isBowler = player.role === 'fast_bowler' || player.role === 'spin_bowler';
+                    const paddedJersey = String(player.jerseyNumber ?? 0).padStart(2, '0');
+                    const realPhoto = hasRealPlayerPhoto(player);
+                    const isBeingDragged = draggedPlayerId === player.id;
+                    const isDropTarget = dragOverPlayerId === player.id && draggedPlayerId !== player.id;
 
-                                  {/* Giant Condensed Black Jersey Number Left */}
-                                  <div className="absolute left-3 bottom-1.5 z-10 select-none">
-                                    <div className="font-stadium text-[82px] sm:text-[90px] leading-[0.8] text-[#0b0b0f] tracking-tighter">
-                                      {paddedJersey}
-                                    </div>
+                    return (
+                      <div
+                        key={player.id}
+                        draggable={isAuthorized}
+                        onDragStart={(e) => {
+                          if (!isAuthorized) return;
+                          setDraggedPlayerId(player.id);
+                          e.dataTransfer.effectAllowed = 'move';
+                          e.dataTransfer.setData('text/plain', player.id);
+                        }}
+                        onDragOver={(e) => {
+                          if (!isAuthorized || !draggedPlayerId || draggedPlayerId === player.id) return;
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (dragOverPlayerId !== player.id) setDragOverPlayerId(player.id);
+                        }}
+                        onDragLeave={() => {
+                          if (dragOverPlayerId === player.id) setDragOverPlayerId(null);
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const sourceId = draggedPlayerId || e.dataTransfer.getData('text/plain');
+                          if (sourceId && sourceId !== player.id) {
+                            handleReorderPlayers(sourceId, player.id);
+                          }
+                          setDraggedPlayerId(null);
+                          setDragOverPlayerId(null);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedPlayerId(null);
+                          setDragOverPlayerId(null);
+                        }}
+                        className={`${
+                          squadLayout === 'carousel'
+                            ? 'w-[300px] sm:w-[328px] shrink-0'
+                            : 'w-full'
+                        } transition-all duration-200 ${
+                          isBeingDragged ? 'opacity-45 scale-[0.97]' : ''
+                        } ${
+                          isDropTarget ? 'ring-4 ring-[#1d5bff] rounded-2xl scale-[1.02]' : ''
+                        }`}
+                      >
+                        <HoloTiltCard
+                          isSpecial={player.isCaptain}
+                          className={`h-full group ${isReorderMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+                          onClick={() => {
+                            if (isReorderMode) return;
+                            setEnlargedPlayer(player);
+                          }}
+                        >
+                          {/* Upgraded Larger Holographic Collector Trading Card */}
+                          <div
+                            className={`h-full poster-holo-card ${
+                              player.isCaptain ? 'poster-holo-card-captain' : ''
+                            }`}
+                          >
+                            <div className="bg-white text-[#0b0b0f] rounded-[11px] overflow-hidden flex flex-col justify-between h-full border border-[#0b0b0f]/25">
+                              {/* Upper Crisp Holographic Stage (Taller & Richer) */}
+                              <div className="relative h-52 sm:h-56 bg-gradient-to-br from-[#ffffff] via-[#faf8f5] to-[#eef2ff] overflow-hidden">
+                                {/* Diagonal Club-Color Accent Slash Behind Portrait */}
+                                <div
+                                  className="pointer-events-none absolute -right-10 -top-10 w-56 h-72 rotate-12 opacity-15 poster-halftone"
+                                  style={{ backgroundColor: heroAccentColor }}
+                                />
+
+                                {/* Top-Left Role / Leadership Badges + Drag Handle */}
+                                <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-start justify-between gap-1.5">
+                                  <div className="flex flex-wrap items-center gap-1 max-w-[60%]">
+                                    {player.isCaptain && (
+                                      <span className="px-2 py-0.5 rounded bg-[#ff6a17] text-[#0b0b0f] border border-[#0b0b0f] text-[10px] font-black uppercase leading-none">
+                                        CAPTAIN
+                                      </span>
+                                    )}
+                                    {player.isViceCaptain && !player.isCaptain && (
+                                      <span className="px-2 py-0.5 rounded bg-[#1d5bff] text-white border border-[#0b0b0f] text-[10px] font-black uppercase leading-none">
+                                        VC
+                                      </span>
+                                    )}
+                                    {player.isWicketKeeper && (
+                                      <span className="px-2 py-0.5 rounded bg-[#7c2ae8] text-white border border-[#0b0b0f] text-[10px] font-black uppercase leading-none">
+                                        WK
+                                      </span>
+                                    )}
+                                    <span className="px-2 py-0.5 rounded bg-[#0b0b0f] text-white text-[9px] font-mono font-bold uppercase leading-none">
+                                      {getRoleShortLabel(player.role)}
+                                    </span>
                                   </div>
 
-                                  {/* Player Portrait Right */}
-                                  <div className="absolute right-0 bottom-0 top-0 w-[56%] overflow-hidden">
+                                  {isAuthorized && (
+                                    <div
+                                      onClick={(e) => e.stopPropagation()}
+                                      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border text-[10px] font-black cursor-grab active:cursor-grabbing ${
+                                        isReorderMode
+                                          ? 'bg-[#1d5bff] text-white border-[#0b0b0f] shadow'
+                                          : 'bg-white/90 text-[#0b0b0f]/70 border-[#0b0b0f]/20 hover:bg-[#0b0b0f] hover:text-white'
+                                      }`}
+                                      title="Drag card to reorder player"
+                                    >
+                                      <GripVertical className="w-3.5 h-3.5" />
+                                      <span className="font-mono text-[9px]">#{index + 1}</span>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Batting / Bowling Style Tag Mid-Left */}
+                                <div className="absolute left-3 top-11 z-10 max-w-[44%]">
+                                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#575252] leading-tight">
+                                    {player.battingStyle === 'Left-hand Bat' ? 'LHB' : 'RHB'}
+                                    {player.bowlingStyle && player.bowlingStyle !== 'None'
+                                      ? ` · ${player.bowlingStyle.replace('Right-arm ', 'RA ').replace('Left-arm ', 'LA ')}`
+                                      : ''}
+                                  </div>
+                                </div>
+
+                                {/* Giant Bold Condensed Jersey Number Left */}
+                                <div className="absolute left-3 bottom-1 z-10 select-none">
+                                  <div className="font-stadium text-[92px] sm:text-[104px] leading-[0.78] text-[#0b0b0f] tracking-tighter">
+                                    {paddedJersey}
+                                  </div>
+                                </div>
+
+                                {/* Player Portrait Right (Or Bespoke Cricket Silhouette — No Random Stock Faces!) */}
+                                <div className="absolute right-0 bottom-0 top-0 w-[58%] overflow-hidden">
+                                  {realPhoto ? (
                                     <img
-                                      src={player.photoUrl || player.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&h=600&q=80'}
+                                      src={player.photoUrl || player.avatar}
                                       alt={player.name}
+                                      draggable={false}
                                       style={{
                                         objectPosition: `${player.photoPosX ?? 50}% ${player.photoPosY ?? 20}%`,
                                         transform: `scale(${player.photoZoom ?? 1})`,
                                         transformOrigin: `${player.photoPosX ?? 50}% ${player.photoPosY ?? 20}%`,
                                       }}
                                       className="w-full h-full object-cover transition-transform duration-500"
-                                      onError={(e) => {
-                                        e.currentTarget.onerror = null;
-                                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&h=600&q=80';
-                                      }}
                                     />
-                                  </div>
+                                  ) : (
+                                    <div
+                                      className="w-full h-full flex flex-col items-center justify-end pt-6 px-3 relative overflow-hidden"
+                                      style={{
+                                        background: `linear-gradient(155deg, ${heroAccentColor}22 0%, ${heroAccentColor}44 100%)`,
+                                      }}
+                                    >
+                                      {/* Clean Athletic Cricket Player Silhouette */}
+                                      <svg
+                                        viewBox="0 0 180 210"
+                                        className="w-full h-[88%] drop-shadow-sm"
+                                        aria-hidden="true"
+                                      >
+                                        <circle cx="90" cy="56" r="30" fill="#1e2230" />
+                                        <path
+                                          d="M32 210 C34 142 54 114 90 114 C126 114 146 142 148 210 Z"
+                                          fill={heroAccentColor}
+                                        />
+                                        <path
+                                          d="M68 117 L90 144 L112 117"
+                                          fill="none"
+                                          stroke="#f4efe6"
+                                          strokeWidth="6"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                        <text
+                                          x="90"
+                                          y="184"
+                                          textAnchor="middle"
+                                          fill="#ffffff"
+                                          opacity="0.9"
+                                          fontFamily="Barlow Condensed, sans-serif"
+                                          fontWeight="900"
+                                          fontSize="36"
+                                        >
+                                          {paddedJersey}
+                                        </text>
+                                      </svg>
+                                      {isAuthorized && (
+                                        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-[#0b0b0f]/80 text-white text-[9px] font-bold">
+                                          + Photo
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
                                 </div>
+                              </div>
 
-                                {/* Solid Jet-Black Nameplate Bar */}
-                                <div className="bg-[#0b0b0f] text-white px-3 py-1.5 flex items-center justify-between gap-2">
-                                  <h3 className="font-stadium text-[22px] sm:text-[24px] leading-none tracking-wide truncate text-white group-hover:text-[#ff6a17] transition-colors">
-                                    {player.name}
-                                  </h3>
-                                  <span className="text-[9px] font-mono font-bold uppercase text-white/55 shrink-0">
-                                    {getRoleShortLabel(player.role)}
+                              {/* Solid Jet-Black Nameplate Bar */}
+                              <div className="bg-[#0b0b0f] text-white px-3.5 py-2 flex items-center justify-between gap-2">
+                                <h3 className="font-stadium text-[26px] sm:text-[28px] leading-none tracking-wide truncate text-white group-hover:text-[#ff6a17] transition-colors">
+                                  {player.name}
+                                </h3>
+                                {player.isAuthenticated && (
+                                  <span
+                                    className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-[10px] font-black shrink-0"
+                                    title="Verified Player"
+                                  >
+                                    ✓
                                   </span>
-                                </div>
+                                )}
+                              </div>
 
-                                {/* Crisp 3-Column Black Trading-Card Stat Bar */}
-                                <div className="grid grid-cols-3 divide-x divide-white/25 bg-[#0b0b0f] text-white text-center py-2 border-t border-white/20">
-                                  <div className="px-1">
-                                    <div className="font-stadium text-[24px] leading-none">{player.matchesPlayed ?? 0}</div>
-                                    <div className="text-[8px] font-bold uppercase tracking-widest text-white/60 mt-0.5">MAT</div>
+                              {/* Crisp 3-Column Black Trading-Card Primary Stat Bar */}
+                              <div className="grid grid-cols-3 divide-x divide-white/20 bg-[#0b0b0f] text-white text-center py-2.5 border-t border-white/15">
+                                <div className="px-1">
+                                  <div className="font-stadium text-[28px] leading-none">{player.matchesPlayed ?? 0}</div>
+                                  <div className="text-[9px] font-bold uppercase tracking-widest text-white/60 mt-1">MAT</div>
+                                </div>
+                                <div className="px-1">
+                                  <div className="font-stadium text-[28px] leading-none text-[#ff6a17]">
+                                    {isBowler ? (player.wicketsTaken || 0) : (player.runsScored || 0)}
                                   </div>
-                                  <div className="px-1">
-                                    <div className="font-stadium text-[24px] leading-none text-white">
-                                      {isBowler ? (player.wicketsTaken || 0) : (player.runsScored || 0)}
-                                    </div>
-                                    <div className="text-[8px] font-bold uppercase tracking-widest text-white/60 mt-0.5">
-                                      {isBowler ? 'WKTS' : 'RUNS'}
-                                    </div>
-                                  </div>
-                                  <div className="px-1">
-                                    <div className="font-stadium text-[24px] leading-none text-white">
-                                      {isBowler ? (player.economy ? player.economy.toFixed(1) : '0.0') : Math.round(player.strikeRate || 0)}
-                                    </div>
-                                    <div className="text-[8px] font-bold uppercase tracking-widest text-white/60 mt-0.5">
-                                      {isBowler ? 'ECON' : 'SR'}
-                                    </div>
+                                  <div className="text-[9px] font-bold uppercase tracking-widest text-white/60 mt-1">
+                                    {isBowler ? 'WKTS' : 'RUNS'}
                                   </div>
                                 </div>
+                                <div className="px-1">
+                                  <div className="font-stadium text-[28px] leading-none text-white">
+                                    {isBowler ? (player.economy ? player.economy.toFixed(1) : '0.0') : Math.round(player.strikeRate || 0)}
+                                  </div>
+                                  <div className="text-[9px] font-bold uppercase tracking-widest text-white/60 mt-1">
+                                    {isBowler ? 'ECON' : 'SR'}
+                                  </div>
+                                </div>
+                              </div>
 
-                                {/* Ultra-Slim Action Strip (ID + Captain Edit/Photo/Delete) */}
-                                <div
-                                  className="px-2.5 py-1.5 bg-[#14141a] border-t border-white/10 flex items-center justify-between gap-1 text-[10px]"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
+                              {/* Rich Secondary Collector Stat Strip (HS / Best / Boundaries / MVP) */}
+                              <div className="px-3.5 py-1.5 bg-[#16161e] border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-white/70">
+                                <span>
+                                  {isBowler
+                                    ? `BEST ${player.bestBowling || '0/0'}`
+                                    : `HS ${player.highestScore || 0} · 4s/6s ${player.fours || 0}/${player.sixes || 0}`}
+                                </span>
+                                <span className="text-[#ff6a17] font-bold">
+                                  {player.mvpPoints ? `${player.mvpPoints.toFixed(1)} MVP` : getRoleLabel(player.role)}
+                                </span>
+                              </div>
+
+                              {/* Action Strip (ID Pass + Reorder Nudge + Captain Photo/Edit/Delete) */}
+                              <div
+                                className="px-3 py-2 bg-[#0b0b0f] border-t border-white/10 flex items-center justify-between gap-1 text-[10px]"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <div className="flex items-center gap-1">
                                   <button
                                     onClick={() => setSelectedCertPlayer(player)}
-                                    className="px-2 py-0.5 rounded bg-white/10 hover:bg-[#ff6a17] text-white/85 hover:text-[#0b0b0f] font-black uppercase tracking-wider transition-colors cursor-pointer"
+                                    className="px-2.5 py-1 rounded bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] font-black uppercase tracking-wider transition-colors cursor-pointer"
                                     title="View Official Player ID"
                                   >
                                     ID Pass
                                   </button>
 
-                                  <div className="flex items-center gap-1">
-                                    {player.isAuthenticated && (
-                                      <span
-                                        className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[9px]"
-                                        title="Verified Player"
+                                  {isAuthorized && isReorderMode && (
+                                    <div className="inline-flex items-center gap-1 ml-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleNudgePlayer(player.id, -1)}
+                                        className="px-1.5 py-1 rounded bg-[#1d5bff] hover:bg-white text-white hover:text-[#0b0b0f] font-black cursor-pointer"
+                                        title="Move Earlier"
                                       >
-                                        ✓
-                                      </span>
-                                    )}
-                                    {isAuthorized && (
-                                      <>
-                                        <label
-                                          htmlFor={'direct-photo-' + player.id}
-                                          className="cursor-pointer p-1 rounded bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] transition-all"
-                                          title="Upload or change player photo"
-                                        >
-                                          <Camera className="w-3 h-3" />
-                                          <input
-                                            id={'direct-photo-' + player.id}
-                                            type="file"
-                                            accept="image/*"
-                                            className="hidden"
-                                            onChange={(e) => {
-                                              const file = e.target.files && e.target.files[0];
-                                              if (file) handleDirectPlayerPhoto(player, file);
-                                            }}
-                                          />
-                                        </label>
+                                        ←
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleNudgePlayer(player.id, 1)}
+                                        className="px-1.5 py-1 rounded bg-[#1d5bff] hover:bg-white text-white hover:text-[#0b0b0f] font-black cursor-pointer"
+                                        title="Move Later"
+                                      >
+                                        →
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
 
-                                        <button
-                                          onClick={() => setEnlargedPlayer(player)}
-                                          className="p-1 rounded bg-white/10 hover:bg-[#1d5bff] text-white transition-all cursor-pointer"
-                                          title="Edit & Position Player Photo"
-                                        >
-                                          <Edit3 className="w-3 h-3" />
-                                        </button>
-
-                                        <button
-                                          onClick={() => {
-                                            if (window.confirm(`Are you sure you want to remove ${player.name} from ${team.name}?`)) {
-                                              deletePlayer(team.id, player.id);
-                                            }
+                                <div className="flex items-center gap-1">
+                                  {isAuthorized && (
+                                    <>
+                                      <label
+                                        htmlFor={'direct-photo-' + player.id}
+                                        className="cursor-pointer p-1.5 rounded bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] transition-all"
+                                        title="Upload or change player photo"
+                                      >
+                                        <Camera className="w-3.5 h-3.5" />
+                                        <input
+                                          id={'direct-photo-' + player.id}
+                                          type="file"
+                                          accept="image/*"
+                                          className="hidden"
+                                          onChange={(e) => {
+                                            const file = e.target.files && e.target.files[0];
+                                            if (file) handleDirectPlayerPhoto(player, file);
                                           }}
-                                          className="p-1 rounded bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white transition-all cursor-pointer"
-                                          title="Delete Player from Squad"
-                                        >
-                                          <Trash2 className="w-3 h-3" />
-                                        </button>
-                                      </>
-                                    )}
-                                  </div>
+                                        />
+                                      </label>
+
+                                      <button
+                                        onClick={() => setEnlargedPlayer(player)}
+                                        className="p-1.5 rounded bg-white/10 hover:bg-[#1d5bff] text-white transition-all cursor-pointer"
+                                        title="Edit & Position Player Photo"
+                                      >
+                                        <Edit3 className="w-3.5 h-3.5" />
+                                      </button>
+
+                                      <button
+                                        onClick={() => {
+                                          if (window.confirm(`Are you sure you want to remove ${player.name} from ${team.name}?`)) {
+                                            deletePlayer(team.id, player.id);
+                                          }
+                                        }}
+                                        className="p-1.5 rounded bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white transition-all cursor-pointer"
+                                        title="Delete Player from Squad"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               </div>
                             </div>
-                          </HoloTiltCard>
-                        </div>
-                      );
-                    })}
+                          </div>
+                        </HoloTiltCard>
+                      </div>
+                    );
+                  })}
                 </div>
+
+                {/* Interactive Mouse-Friendly Scrubber Control Bar Under Slider */}
+                {squadLayout === 'carousel' && displayedPlayers.length > 3 && (
+                  <div className="mt-3 flex items-center gap-3 px-1">
+                    <button
+                      type="button"
+                      onClick={() => scrollCarousel('prev')}
+                      className="px-3 py-1 rounded-full bg-white hover:bg-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] text-xs font-black flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Prev</span>
+                    </button>
+
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={scrollProgress}
+                      onChange={(e) => handleScrubCarousel(Number(e.target.value))}
+                      aria-label="Scroll through squad roster"
+                      className="flex-1 accent-[#ff6a17] h-2 cursor-pointer"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => scrollCarousel('next')}
+                      className="px-3 py-1 rounded-full bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] text-xs font-black flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -1361,7 +2041,352 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
           </div>
         )}
 
-      {/* TAB 2: TEAM OVERVIEW & CAPTAIN */}
+        {/* TAB: TITLES & TEAM HISTORY (Previous Wins, Trophies & Club Legacy) */}
+        {activeTabKey === 'titles' && (
+          <div className="space-y-6">
+            {/* Club Legacy Banner & Trophy Counters */}
+            <div className="poster-card bg-[#0b0b0f] text-white p-6 sm:p-8 relative overflow-hidden">
+              <div
+                className="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full opacity-25 blur-3xl"
+                style={{ backgroundColor: heroAccentColor }}
+              />
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ff6a17] text-[#0b0b0f] text-[10px] font-black uppercase tracking-widest">
+                    <Sparkles className="w-3 h-3" />
+                    <span>Club Honours &amp; Trophy Cabinet</span>
+                  </div>
+                  <h2 className="font-stadium text-[44px] sm:text-[56px] leading-[0.86] text-[#f4efe6]">
+                    {team.name} — TITLES &amp; HISTORY
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/70 max-w-xl font-medium">
+                    Championship wins, finals appearances, and tournament milestones achieved by {team.name} since {team.establishedYear || 2022}.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-center min-w-[92px]">
+                    <div className="font-stadium text-[38px] leading-none text-[#ff6a17]">{championshipCount}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/70 mt-1">Titles Won</div>
+                  </div>
+                  <div className="px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-center min-w-[92px]">
+                    <div className="font-stadium text-[38px] leading-none text-[#60a5fa]">{runnerUpCount}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/70 mt-1">Finals / RU</div>
+                  </div>
+                  <div className="px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-center min-w-[92px]">
+                    <div className="font-stadium text-[38px] leading-none text-[#f4efe6]">{team.establishedYear || 2022}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/70 mt-1">Founded</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-white/60 font-medium">
+                  {combinedTitles.length > 0
+                    ? `${combinedTitles.length} recorded honour${combinedTitles.length > 1 ? 's' : ''} in ${team.name}'s history`
+                    : 'No previous wins recorded yet — add your club’s championships & milestones below.'}
+                </span>
+
+                {isAuthorized ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddTitleForm(v => !v)}
+                    className="px-4 py-2 rounded-full bg-[#ff6a17] hover:bg-white text-[#0b0b0f] font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>{showAddTitleForm ? 'Close Form' : 'Add Previous Win / Title'}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal(team.id)}
+                    className="px-4 py-2 rounded-full bg-white/15 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border border-white/25 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>Captain Login to Add Titles</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Add Previous Win / Title Form (Captains & Admins) */}
+            {isAuthorized && (showAddTitleForm || combinedTitles.length === 0) && (
+              <form
+                onSubmit={handleAddTitleEntry}
+                className="poster-card bg-white p-5 sm:p-6 space-y-4"
+              >
+                <div className="flex items-center justify-between border-b-2 border-[#0b0b0f]/10 pb-3">
+                  <h3 className="font-stadium text-[28px] leading-none text-[#0b0b0f] flex items-center gap-2">
+                    <Trophy className="w-5 h-5 text-[#ff6a17]" />
+                    <span>Add Club Title or Tournament Milestone</span>
+                  </h3>
+                  {combinedTitles.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddTitleForm(false)}
+                      className="text-xs font-bold text-[#575252] hover:text-[#0b0b0f] cursor-pointer"
+                    >
+                      Close ✕
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                  <div className="sm:col-span-5">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Title / Achievement Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={titleName}
+                      onChange={(e) => setTitleName(e.target.value)}
+                      placeholder="e.g. Hessen T20 Cup Champions"
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white font-bold outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Year *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={titleYear}
+                      onChange={(e) => setTitleYear(e.target.value)}
+                      placeholder="2025"
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white font-mono font-bold outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Finish / Type
+                    </label>
+                    <select
+                      value={titleResult}
+                      onChange={(e) => setTitleResult(e.target.value as TeamTitleEntry['result'])}
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white font-bold outline-none cursor-pointer"
+                    >
+                      <option value="champion">🏆 Champion</option>
+                      <option value="runner_up">🥈 Runner-Up</option>
+                      <option value="semi_finalist">🥉 Semi-Finalist</option>
+                      <option value="award">⭐ Special Award</option>
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Tournament / League
+                    </label>
+                    <input
+                      type="text"
+                      value={titleTournament}
+                      onChange={(e) => setTitleTournament(e.target.value)}
+                      placeholder="e.g. Ruchi Masters Season 04"
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white font-bold outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-5">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Final Match / Winning Margin
+                    </label>
+                    <input
+                      type="text"
+                      value={titleOpponent}
+                      onChange={(e) => setTitleOpponent(e.target.value)}
+                      placeholder="e.g. Defeated Frankfurt Strikers by 6 wickets"
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white font-semibold outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Captain
+                    </label>
+                    <input
+                      type="text"
+                      value={titleCaptain}
+                      onChange={(e) => setTitleCaptain(e.target.value)}
+                      placeholder={captain?.name || 'Captain Name'}
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white font-semibold outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Trophy / Celebration Photo (Optional)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <label className="cursor-pointer px-3 py-2 rounded-xl bg-[#0b0b0f] hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] font-black text-[11px] inline-flex items-center gap-1.5 transition-colors">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{titlePhoto ? 'Change Photo' : 'Upload Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const f = e.target.files && e.target.files[0];
+                            if (f) {
+                              try {
+                                const b64 = await processBannerPhoto(f);
+                                setTitlePhoto(b64);
+                              } catch (err) {
+                                console.error(err);
+                              }
+                            }
+                          }}
+                        />
+                      </label>
+                      {titlePhoto && (
+                        <img
+                          src={titlePhoto}
+                          alt="Trophy preview"
+                          className="w-10 h-10 rounded-lg object-cover border-2 border-[#0b0b0f]"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-12">
+                    <label className="block font-black uppercase tracking-wider text-[10px] text-[#575252] mb-1">
+                      Memorable Highlights / Story (Optional)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={titleNotes}
+                      onChange={(e) => setTitleNotes(e.target.value)}
+                      placeholder="Share standout performances, unbeaten streak, or special memories from this victory..."
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white font-medium outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-full bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Trophy className="w-4 h-4" />
+                    <span>Save to Team History</span>
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Trophy & Club History Showcase Cards */}
+            {combinedTitles.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {combinedTitles.map((item) => {
+                  const accent =
+                    item.result === 'champion'
+                      ? { bg: '#ff6a17', badge: 'CHAMPIONS', text: '#0b0b0f' }
+                      : item.result === 'runner_up'
+                      ? { bg: '#1d5bff', badge: 'RUNNER-UP', text: '#ffffff' }
+                      : item.result === 'semi_finalist'
+                      ? { bg: '#7c2ae8', badge: 'SEMI-FINALIST', text: '#ffffff' }
+                      : { bg: '#ff2e88', badge: 'CLUB HONOUR', text: '#ffffff' };
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="poster-card bg-white overflow-hidden flex flex-col justify-between"
+                    >
+                      <div>
+                        {/* Colored Top Band */}
+                        <div
+                          className="px-5 py-3.5 flex items-center justify-between gap-2 border-b-2 border-[#0b0b0f]"
+                          style={{ backgroundColor: accent.bg, color: accent.text }}
+                        >
+                          <div className="flex items-center gap-2">
+                            {item.result === 'champion' ? (
+                              <Trophy className="w-4 h-4 shrink-0" />
+                            ) : (
+                              <Award className="w-4 h-4 shrink-0" />
+                            )}
+                            <span className="text-[11px] font-black uppercase tracking-widest">
+                              {accent.badge}
+                            </span>
+                          </div>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#0b0b0f] text-white font-stadium text-[18px] leading-none">
+                            {item.year}
+                          </span>
+                        </div>
+
+                        {item.photoUrl && (
+                          <div className="h-44 overflow-hidden bg-[#0b0b0f] border-b-2 border-[#0b0b0f]">
+                            <img
+                              src={item.photoUrl}
+                              alt={item.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+
+                        <div className="p-5 space-y-2.5">
+                          {item.tournament && (
+                            <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#575252]">
+                              {item.tournament}
+                            </div>
+                          )}
+                          <h4 className="font-stadium text-[28px] leading-[0.92] text-[#0b0b0f]">
+                            {item.title}
+                          </h4>
+                          {item.opponent && (
+                            <p className="text-xs font-bold text-[#0b0b0f]/80">
+                              {item.opponent}
+                            </p>
+                          )}
+                          {item.captain && (
+                            <p className="text-[11px] font-semibold text-[#575252] flex items-center gap-1.5">
+                              <Crown className="w-3.5 h-3.5 text-[#ff6a17]" />
+                              <span>Captain: {item.captain}</span>
+                            </p>
+                          )}
+                          {item.notes && (
+                            <p className="text-xs text-[#575252] leading-relaxed pt-1 border-t border-[#0b0b0f]/10">
+                              {item.notes}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="px-5 py-3 bg-[#f4efe6] border-t border-[#0b0b0f]/15 flex items-center justify-between text-[10px] font-bold">
+                        <span className="uppercase tracking-wider text-[#575252]">
+                          {item.isOfficial ? 'Official Ruchi Masters Record' : 'Club History Archive'}
+                        </span>
+                        {isAuthorized && !item.isOfficial && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTitleEntry(item.id)}
+                            className="inline-flex items-center gap-1 text-rose-600 hover:text-rose-800 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="poster-card bg-white p-8 text-center space-y-2">
+                <Trophy className="w-10 h-10 text-[#ff6a17] mx-auto" />
+                <h4 className="font-stadium text-[30px] leading-none text-[#0b0b0f]">
+                  Start Building {team.name}&apos;s Trophy Room
+                </h4>
+                <p className="text-xs text-[#575252] max-w-md mx-auto font-medium">
+                  Showcase previous tournament victories, finals runs, and club milestones so visitors and rival teams can explore your full cricket legacy.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: TEAM OVERVIEW & CAPTAIN */}
       {activeTabKey === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Bio & Story */}

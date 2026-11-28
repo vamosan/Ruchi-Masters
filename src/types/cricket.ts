@@ -67,6 +67,18 @@ export interface TeamSocialPost {
   addedAt?: string;
 }
 
+export interface TeamTitleEntry {
+  id: string;
+  title: string;
+  year: string;
+  tournament?: string;
+  result: 'champion' | 'runner_up' | 'semi_finalist' | 'award';
+  opponent?: string;
+  captain?: string;
+  notes?: string;
+  photoUrl?: string;
+}
+
 export interface StandingsOverride {
   played: number;
   won: number;
@@ -107,9 +119,13 @@ export interface Team {
   teamPhotoPosY?: number;
   teamPhotoZoom?: number;
   teamPhotoFit?: 'cover' | 'contain';
+  heroPhotoStyle?: 'framed' | 'background';
+  nameScale?: number;
+  useCustomPlayerOrder?: boolean;
   updatedAt?: number;
   establishedYear?: number;
   trophyCabinet?: string;
+  titlesHistory?: TeamTitleEntry[];
   address?: string;
   website?: string;
   instagram?: string;
