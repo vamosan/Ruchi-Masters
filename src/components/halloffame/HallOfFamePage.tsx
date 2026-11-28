@@ -398,257 +398,193 @@ export const HallOfFamePage: React.FC = () => {
     }
   };
 
+  const isAdminUser = currentUser.role === 'admin';
+
   return (
-    <div className="space-y-8 pb-20">
-      
-      {/* 1. Top Editorial Sports Header Banner */}
-      <div className="relative rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-zinc-950 text-white p-7 sm:p-10 border border-slate-800 shadow-xl overflow-hidden">
-        {/* Subtle Ambient Glows */}
-        <div className="absolute right-0 top-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute left-1/4 bottom-0 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="space-y-8 pb-20 text-[#0b0b0f]">
+      {/* 1. Matchday Poster Wall of Fame Hero */}
+      <div className="poster-card relative bg-[#0b0b0f] text-white p-6 sm:p-10 overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 poster-halftone-light opacity-15" />
+        <div className="pointer-events-none absolute -right-12 -top-12 w-80 h-80 bg-[#ff6a17]/25 rounded-full blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 bottom-0 w-72 h-72 bg-[#1d5bff]/20 rounded-full blur-3xl" />
 
         <div className="relative z-10 max-w-4xl space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold tracking-wider uppercase">
-              <Trophy className="w-3.5 h-3.5 text-amber-400" />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ff6a17] text-[#0b0b0f] text-[10px] font-black tracking-widest uppercase">
+              <Trophy className="w-3.5 h-3.5" />
               Championship Wall of Fame
             </span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300 font-mono text-xs font-medium">
-              EST. 2022 • FRANKFURT, GERMANY
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#f4efe6] font-mono text-[10px] font-bold">
+              EST. 2022 · FRANKFURT, GERMANY
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white font-cabinet leading-tight">
-            Legacy of <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">Champions</span>
+          <h1 className="font-stadium text-[48px] sm:text-[72px] lg:text-[84px] leading-[0.84] text-[#f4efe6]">
+            LEGACY OF <span className="text-[#ff6a17]">CHAMPIONS</span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 font-normal max-w-2xl leading-relaxed">
-            Honoring the dynasties, captains, and unforgettable tournament triumphs of Ruchi Masters T20. Browse past editions, review verified CricHeroes scorecards, and celebrate each championship journey.
+          <p className="text-xs sm:text-base text-white/75 font-medium max-w-2xl leading-relaxed">
+            Honoring the dynasties, captains, and unforgettable tournament triumphs of Ruchi Masters T20 across every season.
           </p>
 
-          {/* Action Navigation Buttons */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            
-            {/* Primary Add/Crown Year Button */}
-            <button
-              onClick={handleOpenAddYear}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs tracking-wide shadow-sm hover:shadow transition-all duration-200"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Crown New Champion</span>
-            </button>
+          {/* Admin-Gated Action Bar */}
+          {isAdminUser && (
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <button
+                onClick={handleOpenAddYear}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff6a17] hover:bg-white text-[#0b0b0f] font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <span>Crown Champion</span>
+              </button>
 
-            {/* Upload Media Button */}
-            <button
-              onClick={() => {
-                if (currentUser.role === 'spectator') {
-                  openAuthModal();
-                } else {
-                  handleOpenAddMedia();
-                }
-              }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold text-xs tracking-wide backdrop-blur-md transition-all duration-200"
-            >
-              <Upload className="w-4 h-4 text-amber-300" />
-              <span>Upload Media ({selectedYear})</span>
-            </button>
+              <button
+                onClick={handleOpenAddMedia}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                <Upload className="w-4 h-4 text-[#ff6a17]" />
+                <span>Upload Media ({selectedYear})</span>
+              </button>
 
-            {/* Sync / Export Updates Button */}
-            <button
-              onClick={() => setShowSyncModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 font-semibold text-xs tracking-wide transition-all duration-200"
-              title="Backup, export, or sync changes"
-            >
-              <Database className="w-4 h-4 text-cyan-400" />
-              <span>Sync & Export</span>
-            </button>
-
-          </div>
+              <button
+                onClick={() => setShowSyncModal(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white/85 border border-white/20 font-bold text-xs transition-colors cursor-pointer"
+                title="Backup, export, or sync changes"
+              >
+                <Database className="w-4 h-4 text-[#60a5fa]" />
+                <span>Sync &amp; Export</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* 2. Year Timeline Segmented Navigation (Mobbin-style) */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={handleOpenAddYear}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-100 border border-slate-200 transition-colors shrink-0"
-            title="Add new championship season"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Season</span>
-          </button>
-          
-          <div className="h-6 w-px bg-slate-200 shrink-0" />
-        </div>
-
-        {/* Year Segmented Pills */}
+      {/* 2. Bold Matchday Poster Year Selector Bar */}
+      <div className="flex items-center justify-between gap-3 overflow-x-auto no-scrollbar pb-1">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          {isAdminUser && (
+            <button
+              onClick={handleOpenAddYear}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-black uppercase bg-white text-[#0b0b0f] hover:bg-[#ff6a17] border-2 border-[#0b0b0f] transition-colors shrink-0 cursor-pointer"
+              title="Add new championship season"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Year</span>
+            </button>
+          )}
+
           {hallOfFame.map((entry) => {
             const isSelected = selectedYear === entry.year;
             return (
               <button
                 key={entry.year}
                 onClick={() => setSelectedYear(entry.year)}
-                className={`px-4 py-2 rounded-xl text-xs font-medium shrink-0 flex items-center gap-2.5 transition-all duration-200 ${
+                className={`px-4 py-2 rounded-full border-2 border-[#0b0b0f] text-xs shrink-0 flex items-center gap-2 transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-slate-900 text-white shadow-sm font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200'
+                    ? 'bg-[#0b0b0f] text-[#f4efe6] shadow-[3px_3px_0px_#ff6a17]'
+                    : 'bg-white text-[#0b0b0f] hover:bg-[#ff6a17]'
                 }`}
               >
-                <span className="text-base">{entry.championLogo}</span>
-                <span className="font-cabinet font-bold text-sm">{entry.year}</span>
-                <span className={`text-[11px] truncate max-w-[140px] hidden sm:inline ${
-                  isSelected ? 'text-amber-300' : 'text-slate-500'
-                }`}>
+                <span className="font-stadium text-[22px] leading-none">{entry.year}</span>
+                <span
+                  className={`text-[11px] font-bold truncate max-w-[140px] hidden sm:inline ${
+                    isSelected ? 'text-[#ff6a17]' : 'text-[#575252]'
+                  }`}
+                >
                   {entry.championTeamName}
                 </span>
-                {isSelected && (
-                  <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                )}
+                {isSelected && <Trophy className="w-3.5 h-3.5 text-[#ff6a17] shrink-0" />}
               </button>
             );
           })}
         </div>
 
-        <div className="hidden lg:flex items-center pr-2 shrink-0">
-          <span className="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
-            {hallOfFame.length} Seasons Archived
-          </span>
-        </div>
+        <span className="hidden lg:inline-flex items-center px-3 py-1 rounded-full bg-white border-2 border-[#0b0b0f] text-[11px] font-mono font-bold text-[#0b0b0f] shrink-0">
+          {hallOfFame.length} SEASONS ARCHIVED
+        </span>
       </div>
 
       {/* 3. Main Champion Showcase for Selected Year */}
       {currentEntry && (
         <div className="space-y-8">
-          
-          {/* Official Tournament Podium: 1st, 2nd & 3rd Place (B3X Sports Editorial Style) */}
+          {/* Official Tournament Podium: 1st, 2nd & 3rd Place (Matchday Poster Cards) */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Medal className="w-4 h-4 text-amber-500" />
-                <h3 className="text-sm font-bold tracking-wider uppercase text-slate-900 font-cabinet">
-                  Official {currentEntry.year} Championship Podium
+                <Medal className="w-5 h-5 text-[#ff6a17]" />
+                <h3 className="font-stadium text-[32px] sm:text-[38px] leading-none text-[#0b0b0f]">
+                  {currentEntry.year} CHAMPIONSHIP PODIUM
                 </h3>
               </div>
-              <button
-                type="button"
-                onClick={() => handleOpenEditYear(currentEntry)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-950 text-xs font-medium border border-slate-200/80 transition-colors"
-              >
-                <Edit3 className="w-3.5 h-3.5 text-slate-500" />
-                <span>Edit Podium Winners</span>
-              </button>
+              {isAdminUser && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditYear(currentEntry)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white text-xs font-black uppercase border-2 border-[#0b0b0f] transition-colors cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit Podium</span>
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              
-              {/* 1st Place - Champion (Gold) */}
-              <div 
-                onClick={() => handleOpenEditYear(currentEntry)}
-                className="relative rounded-2xl p-5 bg-gradient-to-b from-amber-50/80 via-white to-white border border-amber-300/80 shadow-sm hover:shadow-md transition-all duration-200 group cursor-pointer overflow-hidden"
+              {/* 1st Place - Champion (Signal Orange) */}
+              <div
+                onClick={() => isAdminUser && handleOpenEditYear(currentEntry)}
+                className={`poster-card overflow-hidden bg-white ${isAdminUser ? 'cursor-pointer' : ''}`}
               >
-                <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-bl-full pointer-events-none" />
-                <div className="flex items-start justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center font-black text-lg border border-amber-300/60 shadow-xs">
-                    🥇
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
-                      Champion
-                    </span>
-                    <button
-                      type="button"
-                      className="w-7 h-7 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-950 border border-amber-200 flex items-center justify-center shadow-xs transition-colors"
-                      title="Edit 1st Place"
-                    >
-                      <Edit3 className="w-3 h-3 text-amber-700" />
-                    </button>
-                  </div>
+                <div className="px-4 py-2.5 bg-[#ff6a17] text-[#0b0b0f] border-b-2 border-[#0b0b0f] flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-widest">1st Place · Champions</span>
+                  <Trophy className="w-4 h-4" />
                 </div>
-
-                <div className="mt-4 space-y-1">
-                  <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider block">1st Place • Winner</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">{currentEntry.championLogo}</span>
-                    <h4 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-amber-800 transition-colors font-cabinet">
-                      {currentEntry.championTeamName}
-                    </h4>
-                  </div>
-                  <p className="text-xs text-slate-600 font-medium pt-1">
-                    {currentEntry.margin} • <span className="text-slate-900 font-semibold">{currentEntry.finalScore}</span>
+                <div className="p-5 space-y-1.5">
+                  <h4 className="font-stadium text-[32px] leading-[0.9] text-[#0b0b0f]">
+                    {currentEntry.championTeamName}
+                  </h4>
+                  <p className="text-xs font-bold text-[#575252]">
+                    {currentEntry.margin} · <span className="text-[#0b0b0f]">{currentEntry.finalScore}</span>
                   </p>
                 </div>
               </div>
 
-              {/* 2nd Place - Runner Up (Silver) */}
-              <div 
-                onClick={() => handleOpenEditYear(currentEntry)}
-                className="relative rounded-2xl p-5 bg-gradient-to-b from-slate-100/60 via-white to-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all duration-200 group cursor-pointer overflow-hidden"
+              {/* 2nd Place - Runner Up (Electric Blue) */}
+              <div
+                onClick={() => isAdminUser && handleOpenEditYear(currentEntry)}
+                className={`poster-card overflow-hidden bg-white ${isAdminUser ? 'cursor-pointer' : ''}`}
               >
-                <div className="flex items-start justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-slate-200/60 text-slate-700 flex items-center justify-center font-black text-lg border border-slate-300/80 shadow-xs">
-                    🥈
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider">
-                      Finalist
-                    </span>
-                    <button
-                      type="button"
-                      className="w-7 h-7 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-950 border border-slate-200 flex items-center justify-center shadow-xs transition-colors"
-                      title="Edit 2nd Place"
-                    >
-                      <Edit3 className="w-3 h-3 text-slate-600" />
-                    </button>
-                  </div>
+                <div className="px-4 py-2.5 bg-[#1d5bff] text-white border-b-2 border-[#0b0b0f] flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-widest">2nd Place · Runners-Up</span>
+                  <Award className="w-4 h-4" />
                 </div>
-
-                <div className="mt-4 space-y-1">
-                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">2nd Place • Runner Up</span>
-                  <h4 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-slate-700 transition-colors font-cabinet">
+                <div className="p-5 space-y-1.5">
+                  <h4 className="font-stadium text-[32px] leading-[0.9] text-[#0b0b0f]">
                     {currentEntry.runnerUpTeamName}
                   </h4>
-                  <p className="text-xs text-slate-500 font-medium pt-1">
-                    Grand Finalists • {currentEntry.venue}
+                  <p className="text-xs font-bold text-[#575252]">
+                    Grand Finalists · {currentEntry.venue}
                   </p>
                 </div>
               </div>
 
-              {/* 3rd Place - 2nd Runner Up (Bronze) */}
-              <div 
-                onClick={() => handleOpenEditYear(currentEntry)}
-                className="relative rounded-2xl p-5 bg-gradient-to-b from-orange-50/50 via-white to-white border border-orange-200/80 shadow-sm hover:shadow-md transition-all duration-200 group cursor-pointer overflow-hidden"
+              {/* 3rd Place - Semi-Finalist (Electric Purple) */}
+              <div
+                onClick={() => isAdminUser && handleOpenEditYear(currentEntry)}
+                className={`poster-card overflow-hidden bg-white ${isAdminUser ? 'cursor-pointer' : ''}`}
               >
-                <div className="flex items-start justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-orange-200/50 text-amber-800 flex items-center justify-center font-black text-lg border border-orange-300/60 shadow-xs">
-                    🥉
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-full bg-orange-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider">
-                      Semi-Finalist
-                    </span>
-                    <button
-                      type="button"
-                      className="w-7 h-7 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-950 border border-orange-200 flex items-center justify-center shadow-xs transition-colors"
-                      title="Edit 3rd Place"
-                    >
-                      <Edit3 className="w-3 h-3 text-amber-800" />
-                    </button>
-                  </div>
+                <div className="px-4 py-2.5 bg-[#7c2ae8] text-white border-b-2 border-[#0b0b0f] flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-widest">3rd Place · Podium</span>
+                  <Medal className="w-4 h-4" />
                 </div>
-
-                <div className="mt-4 space-y-1">
-                  <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider block">3rd Position • 2nd Runner Up</span>
-                  <h4 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-orange-800 transition-colors font-cabinet">
+                <div className="p-5 space-y-1.5">
+                  <h4 className="font-stadium text-[32px] leading-[0.9] text-[#0b0b0f]">
                     {currentEntry.secondRunnerUpTeamName || 'Tournament Semi-Finalists'}
                   </h4>
-                  <p className="text-xs text-slate-500 font-medium pt-1">
-                    Podium Finishers • Ruchi Masters {currentEntry.year}
+                  <p className="text-xs font-bold text-[#575252]">
+                    Ruchi Masters {currentEntry.year}
                   </p>
                 </div>
               </div>
-
             </div>
           </div>
 
@@ -726,8 +662,8 @@ export const HallOfFamePage: React.FC = () => {
 
               {/* High-Resolution Framed Banner */}
               <div 
-                className={`relative rounded-2xl overflow-hidden border border-slate-200/90 h-80 sm:h-[420px] bg-slate-950 group shadow-sm select-none ${
-                  isAdjustingImage ? 'cursor-grab active:cursor-grabbing ring-2 ring-amber-400' : ''
+                className={`poster-card relative overflow-hidden h-72 sm:h-[420px] bg-[#0b0b0f] group select-none ${
+                  isAdjustingImage ? 'cursor-grab active:cursor-grabbing ring-4 ring-[#ff6a17]' : ''
                 }`}
                 onMouseDown={handleMouseDownImage}
                 onMouseMove={handleMouseMoveImage}
@@ -743,7 +679,7 @@ export const HallOfFamePage: React.FC = () => {
                   style={{
                     objectPosition: `center ${isAdjustingImage ? tempPosY : (currentEntry.trophyPhotoPosY ?? 50)}%`
                   }}
-                  className={`w-full h-full object-cover transition-transform duration-500 opacity-90 pointer-events-none ${
+                  className={`w-full h-full object-cover transition-transform duration-500 opacity-95 pointer-events-none ${
                     isAdjustingImage ? 'scale-105' : 'group-hover:scale-101'
                   }`}
                   onError={(e) => {
@@ -753,13 +689,13 @@ export const HallOfFamePage: React.FC = () => {
                 />
 
                 {/* Editorial Gradient Scrim */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/95 via-[#0b0b0f]/30 to-transparent pointer-events-none" />
                 
-                {/* Banner Caption & Controls */}
-                <div className="absolute bottom-5 left-5 right-5 text-white flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+                {/* Banner Caption & Admin-Only Controls */}
+                <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 text-white flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-bold text-[11px] uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm">
+                      <span className="px-2.5 py-1 rounded-full bg-[#ff6a17] text-[#0b0b0f] font-black text-[10px] uppercase tracking-wider inline-flex items-center gap-1.5">
                         <Trophy className="w-3.5 h-3.5" />
                         {currentEntry.year} Official Trophy Lift
                       </span>
@@ -768,80 +704,83 @@ export const HallOfFamePage: React.FC = () => {
                           href={currentEntry.cricHeroesMatchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-slate-950 text-cyan-300 font-semibold text-[11px] border border-cyan-400/30 inline-flex items-center gap-1 backdrop-blur-md transition-colors"
+                          className="px-2.5 py-1 rounded-full bg-[#0b0b0f]/80 hover:bg-[#1d5bff] text-white font-bold text-[10px] border border-white/25 inline-flex items-center gap-1 backdrop-blur-md transition-colors"
                         >
-                          <span>CricHeroes Verified</span>
+                          <span>CricHeroes Scorecard</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       )}
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold font-cabinet text-white">
+                    <h3 className="font-stadium text-[28px] sm:text-[36px] leading-[0.9] text-[#f4efe6]">
                       {currentEntry.editionName}
                     </h3>
-                    <p className="text-xs text-slate-300 font-medium">
-                      Venue: {currentEntry.venue} • Final Score: <span className="text-white font-semibold">{currentEntry.finalScore}</span>
+                    <p className="text-xs text-white/80 font-medium">
+                      Venue: {currentEntry.venue} · Final: <span className="text-white font-bold">{currentEntry.finalScore}</span>
                     </p>
                   </div>
 
-                  {/* Floating Circular Action Pill (Mobbin-style) */}
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto bg-slate-900/80 p-1.5 rounded-full border border-white/15 backdrop-blur-md shadow-lg">
-                    <button
-                      type="button"
-                      onClick={handleStartAdjustImage}
-                      title="Drag / Recenter Image"
-                      className={`w-8 h-8 rounded-full border border-white/20 backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 ${
-                        isAdjustingImage 
-                          ? 'bg-amber-400 text-slate-950 ring-2 ring-white shadow-md' 
-                          : 'bg-white/10 hover:bg-white/20 text-white'
-                      }`}
-                    >
-                      <Move className="w-4 h-4 text-amber-300" />
-                    </button>
+                  {isAdminUser && (
+                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto bg-[#0b0b0f]/85 p-1.5 rounded-full border border-white/20 backdrop-blur-md shadow-lg">
+                      <button
+                        type="button"
+                        onClick={handleStartAdjustImage}
+                        title="Drag / Recenter Image"
+                        className={`w-8 h-8 rounded-full border border-white/20 flex items-center justify-center transition-all cursor-pointer ${
+                          isAdjustingImage
+                            ? 'bg-[#ff6a17] text-[#0b0b0f] ring-2 ring-white'
+                            : 'bg-white/10 hover:bg-white/20 text-white'
+                        }`}
+                      >
+                        <Move className="w-4 h-4 text-[#ff6a17]" />
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEditYear(currentEntry)}
-                      title="Edit Season Details"
-                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 border border-white/20 backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 shadow-md"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditYear(currentEntry)}
+                        title="Edit Season Details"
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#ff6a17] border border-white/20 flex items-center justify-center transition-all cursor-pointer"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
 
-                    <label 
-                      title="Change Trophy Image"
-                      className="cursor-pointer w-8 h-8 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-300 backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 shadow-md"
-                    >
-                      <Camera className="w-4 h-4 text-slate-950" />
-                      <input 
-                        type="file" 
-                        accept="image/*" 
-                        className="hidden" 
-                        onChange={handleTrophyPhotoUpload} 
-                      />
-                    </label>
-                  </div>
+                      <label
+                        title="Change Trophy Image"
+                        className="cursor-pointer w-8 h-8 rounded-full bg-[#ff6a17] hover:bg-white text-[#0b0b0f] flex items-center justify-center transition-all"
+                      >
+                        <Camera className="w-4 h-4" />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleTrophyPhotoUpload}
+                        />
+                      </label>
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Championship Winning Journey Story */}
-              <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="poster-card p-5 sm:p-6 bg-white space-y-3">
+                <div className="flex items-center justify-between border-b-2 border-[#0b0b0f]/10 pb-3">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
-                    <h4 className="font-bold text-sm text-slate-900 font-cabinet uppercase tracking-wider">
-                      Championship Winning Journey
+                    <Sparkles className="w-4 h-4 text-[#ff6a17]" />
+                    <h4 className="font-stadium text-[26px] leading-none text-[#0b0b0f]">
+                      CHAMPIONSHIP WINNING JOURNEY
                     </h4>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEditYear(currentEntry)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors"
-                  >
-                    <Edit3 className="w-3 h-3 text-amber-600" />
-                    <span>Edit Story</span>
-                  </button>
+                  {isAdminUser && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditYear(currentEntry)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black uppercase text-[#0b0b0f] hover:bg-[#ff6a17] border border-[#0b0b0f] transition-colors cursor-pointer"
+                    >
+                      <Edit3 className="w-3 h-3" />
+                      <span>Edit</span>
+                    </button>
+                  )}
                 </div>
-                <p className="text-sm text-slate-600 leading-relaxed font-normal whitespace-pre-line">
+                <p className="text-sm text-[#575252] leading-relaxed font-medium whitespace-pre-line">
                   {currentEntry.story}
                 </p>
               </div>
