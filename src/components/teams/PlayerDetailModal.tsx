@@ -85,6 +85,10 @@ export const PlayerDetailModal: React.FC<Props> = ({ player, team, onClose }) =>
 
   // Handle Photo Selection
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isAuthorized) {
+      openAuthModal(team.id);
+      return;
+    }
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
@@ -150,6 +154,10 @@ export const PlayerDetailModal: React.FC<Props> = ({ player, team, onClose }) =>
   };
 
   const handleDelete = () => {
+    if (!isAuthorized) {
+      openAuthModal(team.id);
+      return;
+    }
     if (window.confirm(`Are you sure you want to remove ${player.name} from ${team.name}?`)) {
       deletePlayer(team.id, player.id);
       onClose();

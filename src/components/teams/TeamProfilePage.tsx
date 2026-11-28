@@ -35,7 +35,11 @@ import {
   Award,
   Sparkles,
   Image as ImageIcon,
-  ArrowUpDown
+  ArrowUpDown,
+  Flame,
+  Zap,
+  Target,
+  TrendingUp
 } from 'lucide-react';
 import { Team, Player, PlayerRole, BattingStyle, BowlingStyle, TeamSocialPost, TeamTitleEntry } from '../../types/cricket';
 import { useTournament } from '../../context/TournamentContext';
@@ -71,7 +75,8 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   const isAuthorized = canEditTeam(team.id);
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
-  const [activeTabKey, setActiveTabKey] = useState<'squad' | 'titles' | 'overview' | 'matches' | 'media'>('squad');
+  const [activeTabKey, setActiveTabKey] = useState<'squad' | 'stats' | 'titles' | 'overview' | 'matches' | 'media'>('squad');
+  const [clubStatCategory, setClubStatCategory] = useState<'runs' | 'wickets' | 'mvp' | 'boundaries'>('runs');
   const [squadLayout, setSquadLayout] = useState<'carousel' | 'grid'>('carousel');
   const [showEditModal, setShowEditModal] = useState(false);
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -376,6 +381,51 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
     return Boolean(src) && !src.includes('photo-1534528741775-53994a69daeb');
   };
 
+  // Motivating Club Top Performers & Internal Squad Leaderboards
+  const clubStats = useMemo(() => {
+    const players = team.players || [];
+    const totalRuns = players.reduce((s, p) => s + (p.runsScored || 0), 0);
+    const totalWickets = players.reduce((s, p) => s + (p.wicketsTaken || 0), 0);
+    const totalSixes = players.reduce((s, p) => s + (p.sixes || 0), 0);
+    const totalFours = players.reduce((s, p) => s + (p.fours || 0), 0);
+    const totalCatches = players.reduce((s, p) => s + (p.catches || 0), 0);
+
+    const battingLeaders = [...players].sort(
+      (a, b) => (b.runsScored || 0) - (a.runsScored || 0) || (b.strikeRate || 0) - (a.strikeRate || 0)
+    );
+    const bowlingLeaders = [...players].sort(
+      (a, b) =>
+        (b.wicketsTaken || 0) - (a.wicketsTaken || 0) ||
+        ((a.economy || 99) - (b.economy || 99))
+    );
+    const mvpLeaders = [...players].sort(
+      (a, b) =>
+        (b.mvpPoints || 0) - (a.mvpPoints || 0) ||
+        ((b.runsScored || 0) + (b.wicketsTaken || 0) * 20) - ((a.runsScored || 0) + (a.wicketsTaken || 0) * 20)
+    );
+    const boundaryLeaders = [...players].sort((a, b) => {
+      const bPow = (b.sixes || 0) * 6 + (b.fours || 0) * 4;
+      const aPow = (a.sixes || 0) * 6 + (a.fours || 0) * 4;
+      return bPow - aPow || (b.strikeRate || 0) - (a.strikeRate || 0);
+    });
+
+    return {
+      totalRuns,
+      totalWickets,
+      totalSixes,
+      totalFours,
+      totalCatches,
+      topScorer: battingLeaders[0] || null,
+      topWicketTaker: bowlingLeaders[0] || null,
+      topMvp: mvpLeaders[0] || null,
+      topPowerHitter: boundaryLeaders[0] || null,
+      battingLeaders,
+      bowlingLeaders,
+      mvpLeaders,
+      boundaryLeaders,
+    };
+  }, [team.players]);
+
   const scrollCarousel = (dir: 'prev' | 'next') => {
     const el = carouselRef.current;
     if (!el) return;
@@ -659,10 +709,10 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
     team.bannerUrl ||
     'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1600&q=80';
 
-  const heroTitleFontSize = `clamp(${Math.round(52 * nameScale)}px, ${(7.6 * nameScale).toFixed(2)}vw, ${Math.round(112 * nameScale)}px)`;
+  const heroTitleFontSize = `clamp(${Math.round(38 * nameScale)}px, ${(7.4 * nameScale).toFixed(2)}vw, ${Math.round(112 * nameScale)}px)`;
 
   return (
-    <div className="w-full min-h-screen bg-[#f4efe6] text-[#0b0b0f] animate-in fade-in duration-300">
+    <div className="w-full min-h-screen bg-[#f4efe6] text-[#0b0b0f] animate-in fade-in duration-300 overflow-x-hidden">
       {/* FULL-BLEED MATCHDAY POSTER HERO (Supports Cinematic Background Fade OR Oversized Framed Squad Photo) */}
       <section
         ref={heroPhotoStyle === 'background' ? photoBoxRef : undefined}
@@ -672,7 +722,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
         onPointerCancel={heroPhotoStyle === 'background' ? handlePhotoPointerUp : undefined}
         className={`relative w-full overflow-hidden bg-[#0b0b0f] text-white border-b-[3px] border-[#0b0b0f] ${
           heroPhotoStyle === 'background'
-            ? 'min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] flex flex-col justify-between'
+            ? 'min-h-[370px] sm:min-h-[460px] lg:min-h-[520px] flex flex-col justify-between'
             : ''
         } ${
           heroPhotoStyle === 'background' && isAdjustingPhoto
@@ -682,7 +732,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
       >
         {heroPhotoStyle === 'background' ? (
           <>
-            {/* Full-Bleed Faded Squad Background Photograph — Crisp & Prominent on Right, Smooth Fade Behind Name on Left */}
+            {/* Full-Bleed Faded Squad Background Photograph — Crisp & Prominent on Right/Top, Smooth Fade Behind Name */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0b0b0f]">
               <img
                 src={heroPhotoSrc}
@@ -694,7 +744,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                   transformOrigin: `${photoPosX}% ${photoPosY}%`,
                 }}
                 className={`w-full h-full ${
-                  photoFit === 'contain' ? 'object-contain object-right' : 'object-cover'
+                  photoFit === 'contain' ? 'object-contain object-top sm:object-right' : 'object-cover'
                 } ${isAdjustingPhoto ? 'transition-none' : 'transition-transform duration-700'}`}
                 onError={(e) => {
                   e.currentTarget.onerror = null;
@@ -702,16 +752,23 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                     'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1600&q=80';
                 }}
               />
-              {/* Smooth Left-to-Right Fade so Team Photo Shines Brightly on Right While Text & Logo Pop on Left */}
+              {/* Mobile Vertical Fade (Top Photo Clear -> Bottom Ink) */}
               <div
-                className="absolute inset-0"
+                className="sm:hidden absolute inset-0"
+                style={{
+                  background: 'linear-gradient(to top, #0b0b0f 0%, rgba(11, 11, 15, 0.88) 38%, rgba(11, 11, 15, 0.28) 68%, rgba(11, 11, 15, 0.15) 100%)',
+                }}
+              />
+              {/* Desktop Left-to-Right Fade so Team Photo Shines Brightly on Right While Text & Logo Pop on Left */}
+              <div
+                className="hidden sm:block absolute inset-0"
                 style={{
                   background: `linear-gradient(96deg, #0b0b0f 0%, rgba(11, 11, 15, 0.90) 24%, rgba(11, 11, 15, 0.52) 45%, rgba(11, 11, 15, 0.12) 66%, rgba(11, 11, 15, 0.03) 100%)`,
                 }}
               />
               {/* Club Color Atmospheric Glow Top-Left */}
               <div
-                className="absolute inset-0 opacity-75"
+                className="absolute inset-0 opacity-70"
                 style={{
                   background: `radial-gradient(ellipse 56% 78% at 6% 14%, ${heroAccentColor}cc 0%, transparent 70%)`,
                 }}
@@ -1088,32 +1145,28 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
             </div>
           )}
 
-          {/* BACKGROUND FADE MODE: Floating Move/Fit & Photo Controls at Bottom-Right */}
-          {heroPhotoStyle === 'background' && !isAdjustingPhoto && (
+          {/* BACKGROUND FADE MODE: Mobile-Friendly In-Flow / Desktop Floating Move & Photo Controls */}
+          {heroPhotoStyle === 'background' && !isAdjustingPhoto && isAuthorized && (
             <div
-              className="absolute bottom-4 right-5 sm:right-8 z-20 flex items-center gap-2"
+              className="mt-4 sm:mt-0 sm:absolute sm:bottom-4 sm:right-8 z-20 flex flex-wrap items-center gap-2"
               onPointerDown={(e) => e.stopPropagation()}
             >
-              {isAuthorized && (
-                <button
-                  type="button"
-                  onClick={() => setIsAdjustingPhoto(true)}
-                  className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/85 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border border-white/30 text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-sm"
-                >
-                  <Move className="w-3.5 h-3.5" />
-                  <span>Move / Fit Backdrop</span>
-                </button>
-              )}
-              {isAuthorized && (
-                <button
-                  type="button"
-                  onClick={() => document.getElementById('team-direct-photo-upload')?.click()}
-                  className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/85 hover:bg-white text-white hover:text-[#0b0b0f] border border-white/30 text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-sm"
-                >
-                  <Camera className="w-3.5 h-3.5 text-[#ff6a17]" />
-                  <span>Change Photo</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setIsAdjustingPhoto(true)}
+                className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/85 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border border-white/30 text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-sm"
+              >
+                <Move className="w-3.5 h-3.5" />
+                <span>Move / Fit Backdrop</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('team-direct-photo-upload')?.click()}
+                className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/85 hover:bg-white text-white hover:text-[#0b0b0f] border border-white/30 text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-sm"
+              >
+                <Camera className="w-3.5 h-3.5 text-[#ff6a17]" />
+                <span>Change Photo</span>
+              </button>
             </div>
           )}
         </div>
@@ -1232,9 +1285,9 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
 
       {/* WARM CREAM POSTER BODY BELOW HERO */}
       <div className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-6 pb-14 space-y-8">
-        {/* Profile Sub-Navigation (Includes New Titles & History Tab!) */}
+        {/* Profile Sub-Navigation (Includes Club Stats & Titles & History!) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-full">
             <button
               onClick={() => setActiveTabKey('squad')}
               className={'px-3.5 py-1.5 rounded-full font-black uppercase tracking-wider text-[11px] border-2 border-[#0b0b0f] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ' + (
@@ -1244,7 +1297,19 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
               )}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>Squad Roster ({team.players.length})</span>
+              <span>Squad ({team.players.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTabKey('stats')}
+              className={'px-3.5 py-1.5 rounded-full font-black uppercase tracking-wider text-[11px] border-2 border-[#0b0b0f] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ' + (
+                activeTabKey === 'stats'
+                  ? 'bg-[#1d5bff] text-white shadow-[2px_2px_0px_#0b0b0f]'
+                  : 'bg-white/80 text-[#0b0b0f] hover:bg-[#1d5bff] hover:text-white'
+              )}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span>Club Stats</span>
             </button>
 
             <button
@@ -1256,7 +1321,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
               )}
             >
               <Trophy className="w-3.5 h-3.5" />
-              <span>Titles &amp; History ({combinedTitles.length})</span>
+              <span>Titles ({combinedTitles.length})</span>
             </button>
 
             <button
@@ -1268,7 +1333,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
               )}
             >
               <Info className="w-3.5 h-3.5" />
-              <span>Overview &amp; Captain</span>
+              <span>Overview</span>
             </button>
 
             <button
@@ -1292,13 +1357,22 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
               )}
             >
               <Camera className="w-3.5 h-3.5" />
-              <span>Photos &amp; Kit</span>
+              <span>Kit</span>
             </button>
           </div>
 
-          <span className="text-[11px] font-mono font-bold text-[#575252] hidden sm:inline">
-            {verifiedCount}/{team.players.length} Verified · Scroll wheel or drag bar to browse squad
-          </span>
+          <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-[#575252]">
+            {!isAuthorized ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#0b0b0f]/20 text-[#575252]">
+                <Lock className="w-3 h-3 text-[#ff6a17]" />
+                <span>Visitor View · Captain/Admin Edit Only</span>
+              </span>
+            ) : (
+              <span className="hidden sm:inline">
+                {verifiedCount}/{team.players.length} Verified · Scroll wheel or drag bar to browse
+              </span>
+            )}
+          </div>
         </div>
 
         {/* TAB 1: SQUAD ROSTER + REELS & VIDEOS */}
@@ -1317,15 +1391,15 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 </div>
 
                 {/* Inline Controls Directly on Cream */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative">
+                <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                  <div className="relative flex-1 sm:flex-initial min-w-[170px]">
                     <Search className="w-3.5 h-3.5 text-[#575252] absolute left-3 top-2.5" />
                     <input
                       type="text"
                       placeholder="Search player or #..."
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
-                      className="w-44 sm:w-52 pl-8 pr-3 py-1.5 rounded-full border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-white text-[#0b0b0f] placeholder-[#736e6e] outline-none font-bold text-xs transition-colors"
+                      className="w-full sm:w-52 pl-8 pr-3 py-1.5 rounded-full border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-white text-[#0b0b0f] placeholder-[#736e6e] outline-none font-bold text-xs transition-colors"
                     />
                   </div>
 
@@ -1463,7 +1537,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                   ref={carouselRef}
                   className={
                     squadLayout === 'carousel'
-                      ? 'roster-scrollbar flex gap-5 overflow-x-auto scroll-smooth pb-5 pt-1.5 px-1'
+                      ? 'roster-scrollbar flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory sm:snap-none scroll-smooth pb-5 pt-1.5 px-1'
                       : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5'
                   }
                 >
@@ -1508,7 +1582,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                         }}
                         className={`${
                           squadLayout === 'carousel'
-                            ? 'w-[300px] sm:w-[328px] shrink-0'
+                            ? 'w-[82vw] max-w-[328px] sm:w-[320px] shrink-0 snap-start'
                             : 'w-full'
                         } transition-all duration-200 ${
                           isBeingDragged ? 'opacity-45 scale-[0.97]' : ''
@@ -1832,6 +1906,125 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
               </div>
             </section>
 
+            {/* MOTIVATING CLUB TOP PERFORMERS SPOTLIGHT (4 Poster Podium Cards) */}
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="flex items-baseline gap-3">
+                  <h3 className="font-stadium text-[36px] sm:text-[44px] leading-[0.88] text-[#0b0b0f] tracking-tight">
+                    CLUB TOP PERFORMERS
+                  </h3>
+                  <span className="text-xs font-mono font-bold text-[#575252] hidden sm:inline">
+                    SEASON LEADERS · {clubStats.totalRuns} RUNS · {clubStats.totalWickets} WKTS
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTabKey('stats')}
+                  className="px-4 py-1.5 rounded-full bg-[#0b0b0f] hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border-2 border-[#0b0b0f] text-[11px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>Full Club Stats ↗</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  {
+                    key: 'runs',
+                    label: 'ORANGE CROWN · TOP SCORER',
+                    player: clubStats.topScorer,
+                    metric: clubStats.topScorer?.runsScored ?? 0,
+                    unit: 'RUNS',
+                    sub: clubStats.topScorer
+                      ? `SR ${Math.round(clubStats.topScorer.strikeRate || 0)} · HS ${clubStats.topScorer.highestScore || 0}`
+                      : 'Season opening',
+                    bg: '#ff6a17',
+                    text: '#0b0b0f',
+                    icon: <Flame className="w-4 h-4" />,
+                  },
+                  {
+                    key: 'wickets',
+                    label: 'PURPLE CROWN · TOP BOWLER',
+                    player: clubStats.topWicketTaker,
+                    metric: clubStats.topWicketTaker?.wicketsTaken ?? 0,
+                    unit: 'WKTS',
+                    sub: clubStats.topWicketTaker
+                      ? `ECON ${(clubStats.topWicketTaker.economy || 0).toFixed(1)} · BEST ${clubStats.topWicketTaker.bestBowling || '0/0'}`
+                      : 'Season opening',
+                    bg: '#7c2ae8',
+                    text: '#ffffff',
+                    icon: <Target className="w-4 h-4" />,
+                  },
+                  {
+                    key: 'mvp',
+                    label: 'CLUB MVP · IMPACT LEADER',
+                    player: clubStats.topMvp,
+                    metric: clubStats.topMvp?.mvpPoints ? Number(clubStats.topMvp.mvpPoints.toFixed(1)) : 0,
+                    unit: 'MVP PTS',
+                    sub: clubStats.topMvp
+                      ? `${clubStats.topMvp.runsScored || 0}R · ${clubStats.topMvp.wicketsTaken || 0}W · ${clubStats.topMvp.matchesPlayed || 0} MAT`
+                      : 'Season opening',
+                    bg: '#1d5bff',
+                    text: '#ffffff',
+                    icon: <Crown className="w-4 h-4" />,
+                  },
+                  {
+                    key: 'power',
+                    label: 'POWER HITTER · BOUNDARIES',
+                    player: clubStats.topPowerHitter,
+                    metric: clubStats.topPowerHitter
+                      ? (clubStats.topPowerHitter.sixes || 0) + (clubStats.topPowerHitter.fours || 0)
+                      : 0,
+                    unit: '4s + 6s',
+                    sub: clubStats.topPowerHitter
+                      ? `${clubStats.topPowerHitter.sixes || 0} SIXES · ${clubStats.topPowerHitter.fours || 0} FOURS`
+                      : 'Season opening',
+                    bg: '#ff2e88',
+                    text: '#ffffff',
+                    icon: <Zap className="w-4 h-4" />,
+                  },
+                ].map((card) => (
+                  <button
+                    key={card.key}
+                    type="button"
+                    onClick={() => card.player && setEnlargedPlayer(card.player)}
+                    className="poster-card text-left overflow-hidden flex flex-col justify-between bg-[#0b0b0f] text-white cursor-pointer group"
+                  >
+                    <div
+                      className="px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-[#0b0b0f]"
+                      style={{ backgroundColor: card.bg, color: card.text }}
+                    >
+                      <span className="text-[10px] font-black uppercase tracking-wider truncate">
+                        {card.label}
+                      </span>
+                      {card.icon}
+                    </div>
+
+                    <div className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-stadium text-[26px] leading-[0.9] text-white group-hover:text-[#ff6a17] transition-colors truncate">
+                          {card.player?.name || 'TBD'}
+                        </div>
+                        <div className="text-[10px] font-mono text-white/65 mt-1.5">
+                          {card.sub}
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="font-stadium text-[42px] leading-[0.82]" style={{ color: card.bg === '#7c2ae8' ? '#c084fc' : card.bg === '#1d5bff' ? '#60a5fa' : card.bg }}>
+                          {card.metric}
+                        </div>
+                        <div className="text-[9px] font-black uppercase tracking-widest text-white/60 mt-1">
+                          {card.unit}
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+
             {/* REELS & VIDEOS SECTION — Directly on Warm Cream (4-Column Bold Color Frames) */}
             <section className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2038,6 +2231,260 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 </div>
               )}
             </section>
+          </div>
+        )}
+
+        {/* TAB: CLUB STATS & INTERNAL SQUAD LEADERBOARDS */}
+        {activeTabKey === 'stats' && (
+          <div className="space-y-6">
+            {/* Club Aggregate Season Totals Banner */}
+            <div className="poster-card bg-[#0b0b0f] text-white p-5 sm:p-8 relative overflow-hidden">
+              <div
+                className="pointer-events-none absolute -right-12 -top-12 w-72 h-72 rounded-full opacity-25 blur-3xl"
+                style={{ backgroundColor: heroAccentColor }}
+              />
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1d5bff] text-white text-[10px] font-black uppercase tracking-widest">
+                    <Flame className="w-3 h-3" />
+                    <span>Squad Performance Hub</span>
+                  </div>
+                  <h2 className="font-stadium text-[40px] sm:text-[54px] leading-[0.86] text-[#f4efe6]">
+                    {team.name} — CLUB STATS
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/70 max-w-xl font-medium">
+                    Track top run scorers, wicket takers, power hitters, and MVP leaders across the {team.name} squad. Tap any player row to inspect their collector card.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                  <div className="px-3.5 py-3 rounded-xl bg-white/10 border border-white/15 text-center">
+                    <div className="font-stadium text-[34px] sm:text-[38px] leading-none text-[#ff6a17]">{clubStats.totalRuns}</div>
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-white/70 mt-1">Total Runs</div>
+                  </div>
+                  <div className="px-3.5 py-3 rounded-xl bg-white/10 border border-white/15 text-center">
+                    <div className="font-stadium text-[34px] sm:text-[38px] leading-none text-[#c084fc]">{clubStats.totalWickets}</div>
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-white/70 mt-1">Wickets</div>
+                  </div>
+                  <div className="px-3.5 py-3 rounded-xl bg-white/10 border border-white/15 text-center">
+                    <div className="font-stadium text-[34px] sm:text-[38px] leading-none text-[#ff2e88]">{clubStats.totalSixes} / {clubStats.totalFours}</div>
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-white/70 mt-1">6s / 4s</div>
+                  </div>
+                  <div className="px-3.5 py-3 rounded-xl bg-white/10 border border-white/15 text-center">
+                    <div className="font-stadium text-[34px] sm:text-[38px] leading-none text-[#60a5fa]">{clubStats.totalCatches}</div>
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-white/70 mt-1">Catches</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Category Switcher Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { id: 'runs' as const, label: 'Top Batters', color: '#ff6a17', text: '#0b0b0f', icon: <Flame className="w-3.5 h-3.5" /> },
+                { id: 'wickets' as const, label: 'Top Bowlers', color: '#7c2ae8', text: '#ffffff', icon: <Target className="w-3.5 h-3.5" /> },
+                { id: 'mvp' as const, label: 'Club MVP', color: '#1d5bff', text: '#ffffff', icon: <Crown className="w-3.5 h-3.5" /> },
+                { id: 'boundaries' as const, label: 'Power Hitters (4s & 6s)', color: '#ff2e88', text: '#ffffff', icon: <Zap className="w-3.5 h-3.5" /> },
+              ].map((cat) => {
+                const active = clubStatCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setClubStatCategory(cat.id)}
+                    style={active ? { backgroundColor: cat.color, color: cat.text } : undefined}
+                    className={`px-4 py-2 rounded-full border-2 border-[#0b0b0f] text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      active ? 'shadow-[3px_3px_0px_#0b0b0f]' : 'bg-white text-[#0b0b0f] hover:bg-[#0b0b0f] hover:text-white'
+                    }`}
+                  >
+                    {cat.icon}
+                    <span>{cat.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Ranked Leaderboard Table with Visual Motivation Progress Bars */}
+            {(() => {
+              const list =
+                clubStatCategory === 'runs'
+                  ? clubStats.battingLeaders
+                  : clubStatCategory === 'wickets'
+                  ? clubStats.bowlingLeaders
+                  : clubStatCategory === 'mvp'
+                  ? clubStats.mvpLeaders
+                  : clubStats.boundaryLeaders;
+
+              const getPrimaryVal = (p: Player) =>
+                clubStatCategory === 'runs'
+                  ? p.runsScored || 0
+                  : clubStatCategory === 'wickets'
+                  ? p.wicketsTaken || 0
+                  : clubStatCategory === 'mvp'
+                  ? Number((p.mvpPoints || 0).toFixed(1))
+                  : (p.sixes || 0) * 6 + (p.fours || 0) * 4;
+
+              const maxVal = Math.max(1, ...list.map(getPrimaryVal));
+              const barColor =
+                clubStatCategory === 'runs'
+                  ? '#ff6a17'
+                  : clubStatCategory === 'wickets'
+                  ? '#7c2ae8'
+                  : clubStatCategory === 'mvp'
+                  ? '#1d5bff'
+                  : '#ff2e88';
+
+              return (
+                <div className="poster-card bg-white overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[540px]">
+                      <thead>
+                        <tr className="bg-[#0b0b0f] text-white text-[10px] font-mono uppercase tracking-wider">
+                          <th className="py-3 px-4 w-14">Rank</th>
+                          <th className="py-3 px-4">Player</th>
+                          <th className="py-3 px-3 text-center">MAT</th>
+                          {clubStatCategory === 'runs' && (
+                            <>
+                              <th className="py-3 px-3 text-center">RUNS</th>
+                              <th className="py-3 px-3 text-center">HS</th>
+                              <th className="py-3 px-3 text-center">SR</th>
+                            </>
+                          )}
+                          {clubStatCategory === 'wickets' && (
+                            <>
+                              <th className="py-3 px-3 text-center">WKTS</th>
+                              <th className="py-3 px-3 text-center">BEST</th>
+                              <th className="py-3 px-3 text-center">ECON</th>
+                            </>
+                          )}
+                          {clubStatCategory === 'mvp' && (
+                            <>
+                              <th className="py-3 px-3 text-center">MVP</th>
+                              <th className="py-3 px-3 text-center">RUNS</th>
+                              <th className="py-3 px-3 text-center">WKTS</th>
+                            </>
+                          )}
+                          {clubStatCategory === 'boundaries' && (
+                            <>
+                              <th className="py-3 px-3 text-center">6s</th>
+                              <th className="py-3 px-3 text-center">4s</th>
+                              <th className="py-3 px-3 text-center">BNDRY RUNS</th>
+                            </>
+                          )}
+                          <th className="py-3 px-4 w-44 hidden sm:table-cell">Race to #1</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#0b0b0f]/10 text-xs">
+                        {list.slice(0, 15).map((p, i) => {
+                          const val = getPrimaryVal(p);
+                          const pct = Math.min(100, Math.round((val / maxVal) * 100));
+                          const rankBadge =
+                            i === 0
+                              ? 'bg-[#ff6a17] text-[#0b0b0f]'
+                              : i === 1
+                              ? 'bg-[#0b0b0f] text-white'
+                              : i === 2
+                              ? 'bg-[#1d5bff] text-white'
+                              : 'bg-[#f4efe6] text-[#575252]';
+
+                          return (
+                            <tr
+                              key={p.id}
+                              onClick={() => setEnlargedPlayer(p)}
+                              className="hover:bg-[#f4efe6]/70 transition-colors cursor-pointer"
+                            >
+                              <td className="py-3 px-4">
+                                <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full font-stadium text-[17px] leading-none border border-[#0b0b0f]/20 ${rankBadge}`}>
+                                  {i + 1}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="font-mono text-[11px] font-bold text-[#575252] w-7">
+                                    #{String(p.jerseyNumber ?? 0).padStart(2, '0')}
+                                  </span>
+                                  <div>
+                                    <div className="font-bold text-[#0b0b0f] text-sm leading-tight">
+                                      {p.name}
+                                    </div>
+                                    <div className="text-[10px] font-semibold text-[#575252]">
+                                      {getRoleLabel(p.role)}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-3 text-center font-mono font-bold text-[#575252]">
+                                {p.matchesPlayed ?? 0}
+                              </td>
+                              {clubStatCategory === 'runs' && (
+                                <>
+                                  <td className="py-3 px-3 text-center font-stadium text-[24px] leading-none text-[#ff6a17]">
+                                    {p.runsScored || 0}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#0b0b0f]">
+                                    {p.highestScore || 0}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#575252]">
+                                    {Math.round(p.strikeRate || 0)}
+                                  </td>
+                                </>
+                              )}
+                              {clubStatCategory === 'wickets' && (
+                                <>
+                                  <td className="py-3 px-3 text-center font-stadium text-[24px] leading-none text-[#7c2ae8]">
+                                    {p.wicketsTaken || 0}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#0b0b0f]">
+                                    {p.bestBowling || '0/0'}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#575252]">
+                                    {(p.economy || 0).toFixed(1)}
+                                  </td>
+                                </>
+                              )}
+                              {clubStatCategory === 'mvp' && (
+                                <>
+                                  <td className="py-3 px-3 text-center font-stadium text-[24px] leading-none text-[#1d5bff]">
+                                    {(p.mvpPoints || 0).toFixed(1)}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#0b0b0f]">
+                                    {p.runsScored || 0}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#575252]">
+                                    {p.wicketsTaken || 0}
+                                  </td>
+                                </>
+                              )}
+                              {clubStatCategory === 'boundaries' && (
+                                <>
+                                  <td className="py-3 px-3 text-center font-stadium text-[24px] leading-none text-[#ff2e88]">
+                                    {p.sixes || 0}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#0b0b0f]">
+                                    {p.fours || 0}
+                                  </td>
+                                  <td className="py-3 px-3 text-center font-mono font-bold text-[#575252]">
+                                    {(p.sixes || 0) * 6 + (p.fours || 0) * 4}
+                                  </td>
+                                </>
+                              )}
+                              <td className="py-3 px-4 hidden sm:table-cell">
+                                <div className="w-full h-2.5 rounded-full bg-[#f4efe6] border border-[#0b0b0f]/20 overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full transition-all duration-500"
+                                    style={{ width: `${val > 0 ? Math.max(8, pct) : 0}%`, backgroundColor: barColor }}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 

@@ -41,6 +41,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialTeamId }) =
   const [selectedTeamId, setSelectedTeamId] = useState<string>(initialTeamId || teams[0]?.id || '');
   const [passcode, setPasscode] = useState('');
   const [confirmPasscode, setConfirmPasscode] = useState('');
+  const [adminResetPasscode, setAdminResetPasscode] = useState('');
   
   // Modes: 'login' | 'setup_pin' | 'reset_pin'
   const [authMode, setAuthMode] = useState<'login' | 'setup_pin' | 'reset_pin'>('login');
@@ -120,13 +121,14 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialTeamId }) =
 
     if (!selectedTeam) return;
 
-    // Save newly configured PIN directly on team
-    setTeamPasscode(selectedTeam.id, passcode);
+    const saved = setTeamPasscode(selectedTeam.id, passcode, adminResetPasscode, true);
+    if (!saved) {
+      setErrorMsg('Authorization required. Only the Tournament Admin or this club’s signed-in Captain can reset an existing PIN.');
+      return;
+    }
 
-    // Immediately log in as team captain
-    loginAsTeam(selectedTeam.id, passcode);
-
-    setSuccessMsg('Franchise PIN set! Logged in as ' + selectedTeam.name + ' Captain.');
+    setAdminResetPasscode('');
+    setSuccessMsg('Franchise PIN saved! Logged in as ' + selectedTeam.name + ' Captain.');
     setTimeout(() => {
       setSuccessMsg('');
       onClose();
@@ -145,7 +147,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialTeamId }) =
         onClose();
       }, 800);
     } else {
-      setErrorMsg('Invalid admin passcode. (Demo passcode: admin123)');
+      setErrorMsg('Invalid Tournament Admin passcode. Please contact the organizer.');
     }
   };
 
@@ -450,39 +452,91 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialTeamId }) =
                 </form>
               )}
 
-              {/* FLOW C: PIN RESET */}
+              {/* FLOW C: SECURE PIN RESET (Admin or Same-Team Captain Only) */}
               {authMode === 'reset_pin' && (
-                <div className="space-y-3 pt-1 border-t-2 border-slate-200">
+                <form onSubmit={handleSetNewPin} className="space-y-3 pt-1 border-t-2 border-slate-200">
                   <div className="p-3 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-xs text-indigo-950 space-y-1.5">
                     <div className="font-black flex items-center gap-1.5">
                       <RefreshCw className="w-3.5 h-3.5 text-indigo-700" />
-                      <span>Reset Franchise PIN</span>
+                      <span>Protected Club PIN Reset</span>
                     </div>
                     <p className="text-[11px] text-indigo-900 leading-relaxed font-medium">
-                      To reset the PIN for <strong>{selectedTeam?.name}</strong>, either log in with the Tournament Admin account or set a new PIN directly below:
+                      Each club profile is strictly protected so only its Captain or the Tournament Admin can edit it.{' '}
+                      {currentUser.role === 'admin' || (currentUser.role === 'team' && currentUser.teamId === selectedTeam?.id)
+                        ? `You are authorized to set a new PIN for ${selectedTeam?.name} below.`
+                        : `To reset a forgotten PIN for ${selectedTeam?.name}, enter the Tournament Admin Master Passcode below (or contact the organizer).`}
                     </p>
                   </div>
+
+                  {!(currentUser.role === 'admin' || (currentUser.role === 'team' && currentUser.teamId === selectedTeam?.id)) && (
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
+                        Tournament Admin Passcode *
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        value={adminResetPasscode}
+                        onChange={(e) => setAdminResetPasscode(e.target.value)}
+                        placeholder="Required from Tournament Admin"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-slate-900 font-mono text-sm tracking-widest bg-slate-50 text-slate-950"
+                      />
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
+                        New Club PIN *
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={4}
+                        maxLength={8}
+                        value={passcode}
+                        onChange={(e) => setPasscode(e.target.value)}
+                        placeholder="Min 4 digits"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-slate-900 font-mono text-sm tracking-widest bg-slate-50 text-slate-950"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
+                        Confirm New PIN *
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={4}
+                        maxLength={8}
+                        value={confirmPasscode}
+                        onChange={(e) => setConfirmPasscode(e.target.value)}
+                        placeholder="Re-enter PIN"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-slate-900 font-mono text-sm tracking-widest bg-slate-50 text-slate-950"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
+                  >
+                    <Key className="w-4 h-4 text-amber-300" />
+                    <span>Reset PIN &amp; Sign In</span>
+                  </button>
 
                   <button
                     type="button"
                     onClick={() => {
-                      setAuthMode('setup_pin');
-                      setPasscode('');
-                      setConfirmPasscode('');
+                      setAuthMode('login');
+                      setAdminResetPasscode('');
+                      setErrorMsg('');
                     }}
-                    className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow"
-                  >
-                    <span>Proceed to Set New 4-Digit PIN ➔</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode('login')}
-                    className="w-full text-center text-xs text-slate-600 hover:text-slate-900 font-bold py-1 hover:underline"
+                    className="w-full text-center text-xs text-slate-600 hover:text-slate-900 font-bold py-1 hover:underline cursor-pointer"
                   >
                     ← Back to Sign In
                   </button>
-                </div>
+                </form>
               )}
 
             </div>
@@ -507,7 +561,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialTeamId }) =
                   <label className="text-xs font-black uppercase tracking-wider text-slate-700">
                     Admin Master Passcode *
                   </label>
-                  <span className="text-[10px] text-slate-500 font-mono">Demo PIN: <strong className="text-slate-950 bg-slate-200 px-1 rounded">admin123</strong></span>
+                  <span className="text-[10px] text-slate-500 font-medium">Organizer Only</span>
                 </div>
                 <input
                   type="password"

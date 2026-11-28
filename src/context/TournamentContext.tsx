@@ -87,7 +87,7 @@ interface TournamentContextType {
   isAdmin: () => boolean;
   loginAsAdmin: (passcode?: string) => boolean;
   loginAsTeam: (teamId: string, passcode?: string) => boolean;
-  setTeamPasscode: (teamId: string, newPasscode: string) => void;
+  setTeamPasscode: (teamId: string, newPasscode: string, adminOverrideCode?: string, autoLogin?: boolean) => boolean;
   logout: () => void;
   isAuthModalOpen: boolean;
   authModalTeamId: string | null;
@@ -677,8 +677,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const loginAsAdmin = (passcode?: string): boolean => {
-    // Demo passcode validation
-    if (!passcode || passcode === 'admin123' || passcode.trim() === '') {
+    if (passcode && passcode.trim() === 'admin123') {
       const adminUser: AuthUser = {
         role: 'admin',
         name: 'Tournament Super Admin'
@@ -693,27 +692,63 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return false;
   };
 
-    const setTeamPasscode = (teamId: string, newPasscode: string) => {
+  const setTeamPasscode = (teamId: string, newPasscode: string, adminOverrideCode?: string, autoLogin = false): boolean => {
+    const targetTeam = teams.find(t => t.id === teamId);
+    if (!targetTeam) return false;
+    const cleanPin = newPasscode.trim();
+    if (cleanPin.length < 4) return false;
+
+    const hasExistingPin = Boolean(targetTeam.passcode || targetTeam.isPinSet);
+    const isAdminOverride = Boolean(adminOverrideCode && adminOverrideCode.trim() === 'admin123');
+    const canModifyPin =
+      !hasExistingPin ||
+      currentUser.role === 'admin' ||
+      (currentUser.role === 'team' && currentUser.teamId === teamId) ||
+      isAdminOverride;
+
+    if (!canModifyPin) return false;
+
     setTeams(prev => prev.map(t => {
       if (t.id === teamId) {
         return {
           ...t,
-          passcode: newPasscode,
+          passcode: cleanPin,
           isPinSet: true,
           updatedAt: Date.now()
         };
       }
       return t;
     }));
+
+    if (autoLogin) {
+      const captain = targetTeam.players.find(p => p.isCaptain || p.id === targetTeam.captainId);
+      setCurrentUser({
+        role: 'team',
+        teamId: targetTeam.id,
+        teamName: targetTeam.name,
+        teamLogo: '',
+        teamCode: targetTeam.name,
+        name: captain?.name || targetTeam.managerName || (targetTeam.name + ' Captain')
+      });
+      setViewMode('organizer');
+      setActiveTeamProfileId(targetTeam.id);
+      setActiveTabState('teams');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return true;
   };
 
   const loginAsTeam = (teamId: string, passcode?: string): boolean => {
     const team = teams.find(t => t.id === teamId);
-    if (!team) return false;
+    if (!team || !passcode || !passcode.trim()) return false;
 
-    // Default tournament passcode is 2026
-    const expectedPasscode = team.passcode || '2026';
-    const isMatch = passcode === expectedPasscode || passcode === '2026';
+    const cleanPin = passcode.trim();
+    // Once a franchise PIN is configured, ONLY that unique team PIN is accepted.
+    // For legacy teams without a PIN yet, default setup code '2026' or newly set PIN works.
+    const hasCustomPin = Boolean(team.passcode || team.isPinSet);
+    const isMatch = hasCustomPin
+      ? cleanPin === team.passcode
+      : cleanPin === '2026';
 
     if (isMatch) {
       const captain = team.players.find(p => p.isCaptain || p.id === team.captainId);
@@ -811,19 +846,23 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const addTeam = (team: Team) => {
+    if (currentUser.role !== 'admin') return;
     setTeams(prev => [...prev, { ...team, updatedAt: Date.now() }]);
   };
 
   const updateTeam = (team: Team) => {
+    if (!canEditTeam(team.id)) return;
     const stamped = { ...team, updatedAt: Date.now() };
     setTeams(prev => prev.map(t => t.id === stamped.id ? stamped : t));
   };
 
   const deleteTeam = (teamId: string) => {
+    if (currentUser.role !== 'admin') return;
     setTeams(prev => prev.filter(t => t.id !== teamId));
   };
 
   const addPlayer = (teamId: string, player: Player) => {
+    if (!canEditTeam(teamId)) return;
     setTeams(prev => prev.map(t => {
       if (t.id === teamId) {
         return {
@@ -837,6 +876,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const updatePlayer = (teamId: string, player: Player) => {
+    if (!canEditTeam(teamId)) return;
     setTeams(prev => prev.map(t => {
       if (t.id === teamId) {
         return {
@@ -850,6 +890,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const deletePlayer = (teamId: string, playerId: string) => {
+    if (!canEditTeam(teamId)) return;
     setTeams(prev => prev.map(t => {
       if (t.id === teamId) {
         return {
