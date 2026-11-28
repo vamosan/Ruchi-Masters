@@ -384,10 +384,11 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   };
 
   const getPlayerIdPassNo = (p: Player, idx: number) => {
-    if (p.idProofNumber && p.idProofNumber.trim()) return p.idProofNumber.trim();
-    const clubTag = (team.code || team.name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'CLB')
-      .toUpperCase()
-      .slice(0, 3);
+    const rawCode = (team.code || team.name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'CLB').toUpperCase();
+    const clubTag = rawCode === 'TIT' || team.id === 'team-tsgn-titans' ? 'TT' : rawCode.slice(0, 3);
+    if (p.idProofNumber && p.idProofNumber.trim()) {
+      return p.idProofNumber.trim().replace(/-TIT-/g, '-TT-');
+    }
     const num = String(p.jerseyNumber || idx + 1).padStart(2, '0');
     return `RM26-${clubTag}-${num}`;
   };
