@@ -182,29 +182,16 @@ export const HomePage: React.FC = () => {
     `${teams.length} CLUBS`,
     '96 MATCHES',
     `${totalPlayers ? totalPlayers.toLocaleString() : '1,100+'} PLAYERS`,
-    `SEASON ${String(editionNo).padStart(2, '0')}`,
+    'T20 CHAMPIONSHIP',
     'PRESENTED BY RUCHI',
   ];
 
   return (
     <div className="bg-[#f4efe6] text-[#0b0b0f] overflow-x-hidden">
-      {/* ───────────── BAND 1: MATCHDAY POSTER HERO (SIGNAL ORANGE HALFTONE + DIE-CUT STICKERS) ───────────── */}
-      <section className="relative pt-8 sm:pt-12 pb-6 sm:pb-8">
+      {/* ───────────── BAND 1: MATCHDAY POSTER HERO (SIGNAL ORANGE HALFTONE + BOWLER VS BATTER SHOWDOWN) ───────────── */}
+      <section className="relative pt-7 sm:pt-10 pb-6 sm:pb-8">
         <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
-          <div className="relative rounded-2xl bg-[#ff6a17] poster-halftone border-[3px] border-[#0b0b0f] shadow-[8px_8px_0px_#0b0b0f] px-6 sm:px-10 lg:px-14 pt-8 sm:pt-12 pb-10 sm:pb-14">
-            {/* Rotated Circular SEASON 05 Stamp Sticker */}
-            <div className="hidden md:flex absolute -top-9 left-[48%] lg:left-[50%] -translate-x-1/2 z-20 w-24 h-24 rounded-full bg-[#f4efe6] poster-sticker -rotate-12 flex-col items-center justify-center text-center select-none">
-              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#0b0b0f]">
-                SEASON
-              </span>
-              <span className="font-stadium text-[38px] text-[#0b0b0f] leading-none -mt-0.5">
-                {String(editionNo).padStart(2, '0')}
-              </span>
-              <span className="text-[8px] font-black uppercase tracking-[0.18em] text-[#ff6a17]">
-                FRANKFURT
-              </span>
-            </div>
-
+          <div className="relative rounded-2xl bg-[#ff6a17] poster-halftone border-[3px] border-[#0b0b0f] shadow-[8px_8px_0px_#0b0b0f] px-6 sm:px-10 lg:px-14 pt-8 sm:pt-11 pb-10 sm:pb-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
               {/* Left 7 Cols: Giant Condensed Festival Headline & CTAs */}
               <div className="lg:col-span-7 relative z-10">
@@ -213,12 +200,12 @@ export const HomePage: React.FC = () => {
                   <span>Ruchi Masters T20 · Frankfurt Championship</span>
                 </div>
 
-                <h1 className="font-stadium text-[#0b0b0f] text-[64px] sm:text-[96px] lg:text-[118px] leading-[0.86] tracking-[-0.02em]">
+                <h1 className="font-stadium text-[#0b0b0f] text-[68px] sm:text-[106px] lg:text-[134px] leading-[0.83] tracking-[-0.02em]">
                   EVERY RUN
                   <span className="block">IS A FIGHT</span>
                 </h1>
 
-                <p className="mt-4 max-w-[490px] text-[15px] sm:text-[16px] font-semibold text-[#0b0b0f]/85 leading-snug">
+                <p className="mt-4 max-w-[520px] text-[15px] sm:text-[17px] font-semibold text-[#0b0b0f]/85 leading-snug">
                   {teams.length} clubs. {totalPlayers ? totalPlayers.toLocaleString() : '1,100+'} registered players. 96 high-voltage T20 clashes — all live in Frankfurt.
                 </p>
 
@@ -255,8 +242,19 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Right 5 Cols: Die-Cut Batter Sticker Breaking Out of the Frame */}
-              <div className="lg:col-span-5 relative hidden lg:flex items-end justify-center min-h-[300px]">
+              {/* Right 5 Cols: Dual Bowler vs. Batter Die-Cut Action Showdown */}
+              <div className="lg:col-span-5 relative hidden lg:flex items-end justify-end min-h-[320px]">
+                {/* Complementary Fast Bowler Figure Left-Back */}
+                <img
+                  src="/cricket-action/bowler-action.png"
+                  alt="T20 Fast Bowler Action"
+                  style={{
+                    filter:
+                      'drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(6px 6px 0 #0b0b0f)',
+                  }}
+                  className="pointer-events-none select-none h-[310px] w-auto object-contain -mb-14 -mr-14 opacity-95"
+                />
+                {/* Lead Batter Figure Right-Front */}
                 <img
                   src="/cricket-action/batter-lofted.png"
                   alt="T20 Batter Action"
@@ -264,7 +262,7 @@ export const HomePage: React.FC = () => {
                     filter:
                       'drop-shadow(3px 0 0 #ffffff) drop-shadow(-3px 0 0 #ffffff) drop-shadow(0 3px 0 #ffffff) drop-shadow(0 -3px 0 #ffffff) drop-shadow(8px 8px 0 #0b0b0f)',
                   }}
-                  className="pointer-events-none select-none h-[370px] w-auto object-contain -mt-20 -mb-16 translate-x-2"
+                  className="pointer-events-none select-none relative z-10 h-[375px] w-auto object-contain -mt-16 -mb-14 translate-x-2"
                 />
               </div>
             </div>
@@ -314,46 +312,46 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
-          {/* Card 1: CHAMPIONS (Signal Orange) */}
+          {/* Card 1: CHAMPIONS (Winner in Main Box · Title in Bottom Bar) */}
           {latest && (
             <button
               onClick={() => go('halloffame')}
-              className="poster-card bg-[#ff6a17] poster-halftone overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[210px]"
+              className="poster-card bg-[#ff6a17] poster-halftone overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[215px]"
             >
               <div className="p-4 flex-1 flex flex-col justify-between relative">
                 <div className="flex items-center justify-between">
-                  <span className="font-stadium text-[30px] text-[#0b0b0f] leading-none">1</span>
+                  <span className="font-stadium text-[28px] text-[#0b0b0f] leading-none">1</span>
                   <span className="w-8 h-8 rounded-full bg-[#0b0b0f] text-[#ff6a17] flex items-center justify-center">
                     <Trophy className="w-4 h-4" />
                   </span>
                 </div>
                 <div className="mt-4">
                   <div className="text-[10px] font-black uppercase tracking-widest text-[#0b0b0f]/75">
-                    {latest.year} Trophy
+                    {latest.year} Trophy Winner
                   </div>
-                  <div className="font-stadium text-[36px] text-[#0b0b0f] leading-[0.88] mt-0.5">
-                    CHAMPIONS
+                  <div className="font-stadium text-[30px] sm:text-[32px] text-[#0b0b0f] leading-[0.88] mt-1 break-words">
+                    {latest.championTeamName}
                   </div>
                 </div>
               </div>
               <div className="bg-[#0b0b0f] text-[#f4efe6] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-stadium text-[17px] tracking-wide truncate group-hover:text-[#ff6a17] transition-colors">
-                  {latest.championTeamName}
+                <span className="font-stadium text-[20px] tracking-wider text-[#ff6a17] leading-none">
+                  CHAMPIONS
                 </span>
                 <ArrowUpRight className="w-4 h-4 text-[#ff6a17] shrink-0" />
               </div>
             </button>
           )}
 
-          {/* Card 2: RUNNERS-UP (Electric Blue) */}
+          {/* Card 2: RUNNERS-UP (Winner in Main Box · Title in Bottom Bar) */}
           {latest && (
             <button
               onClick={() => go('halloffame')}
-              className="poster-card bg-[#1d5bff] poster-halftone-light overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[210px]"
+              className="poster-card bg-[#1d5bff] poster-halftone-light overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[215px]"
             >
               <div className="p-4 flex-1 flex flex-col justify-between relative">
                 <div className="flex items-center justify-between">
-                  <span className="font-stadium text-[30px] text-white leading-none">2</span>
+                  <span className="font-stadium text-[28px] text-white leading-none">2</span>
                   <span className="w-8 h-8 rounded-full bg-[#0b0b0f] text-white flex items-center justify-center">
                     <Award className="w-4 h-4 text-[#ff6a17]" />
                   </span>
@@ -362,126 +360,126 @@ export const HomePage: React.FC = () => {
                   <div className="text-[10px] font-black uppercase tracking-widest text-white/80">
                     Grand Finalists
                   </div>
-                  <div className="font-stadium text-[36px] text-white leading-[0.88] mt-0.5">
-                    RUNNERS-UP
+                  <div className="font-stadium text-[30px] sm:text-[32px] text-white leading-[0.88] mt-1 break-words">
+                    {latest.runnerUpTeamName}
                   </div>
                 </div>
               </div>
               <div className="bg-[#0b0b0f] text-[#f4efe6] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-stadium text-[17px] tracking-wide truncate group-hover:text-[#ff6a17] transition-colors">
-                  {latest.runnerUpTeamName}
+                <span className="font-stadium text-[20px] tracking-wider text-[#60a5fa] leading-none">
+                  RUNNERS-UP
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-white/70 shrink-0" />
+                <ArrowUpRight className="w-4 h-4 text-white/75 shrink-0" />
               </div>
             </button>
           )}
 
-          {/* Card 3: ORANGE CAP (Signal Orange + Batter Graphic) */}
+          {/* Card 3: ORANGE CAP (Winner in Main Box · Title in Bottom Bar) */}
           {orangeLeader && (
             <button
               onClick={() => go('stats')}
-              className="poster-card bg-[#ff6a17] poster-halftone overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[210px]"
+              className="poster-card bg-[#ff6a17] poster-halftone overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[215px]"
             >
               <div className="p-4 flex-1 flex flex-col justify-between relative overflow-hidden">
                 <img
                   src="/cricket-action/batter-lofted.png"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute -right-2 top-1 h-28 w-auto object-contain opacity-25 group-hover:scale-105 transition-transform"
+                  className="pointer-events-none select-none absolute -right-2 top-1 h-28 w-auto object-contain opacity-20 group-hover:scale-105 transition-transform"
                 />
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="font-stadium text-[30px] text-[#0b0b0f] leading-none">3</span>
+                  <span className="font-stadium text-[28px] text-[#0b0b0f] leading-none">3</span>
                   <span className="px-2 py-0.5 rounded bg-[#0b0b0f] text-[#ff6a17] font-mono text-[11px] font-black">
                     {orangeLeader.runsScored} RUNS
                   </span>
                 </div>
                 <div className="relative z-10 mt-4">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-[#0b0b0f]/75">
-                    Most Runs
+                  <div className="text-[10px] font-black uppercase tracking-widest text-[#0b0b0f]/75 truncate">
+                    {orangeLeader.teamName}
                   </div>
-                  <div className="font-stadium text-[36px] text-[#0b0b0f] leading-[0.88] mt-0.5">
-                    ORANGE CAP
+                  <div className="font-stadium text-[30px] sm:text-[32px] text-[#0b0b0f] leading-[0.88] mt-1 break-words">
+                    {orangeLeader.name}
                   </div>
                 </div>
               </div>
               <div className="bg-[#0b0b0f] text-[#f4efe6] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-stadium text-[17px] tracking-wide truncate group-hover:text-[#ff6a17] transition-colors">
-                  {orangeLeader.name}
+                <span className="font-stadium text-[20px] tracking-wider text-[#ff6a17] leading-none">
+                  ORANGE CAP
                 </span>
-                <span className="font-mono text-xs font-black text-[#ff6a17] shrink-0">
-                  {orangeLeader.runsScored}
+                <span className="font-mono text-xs font-black text-white/80 shrink-0">
+                  {orangeLeader.runsScored}R
                 </span>
               </div>
             </button>
           )}
 
-          {/* Card 4: PURPLE CAP (Electric Purple + Bowler Action) */}
+          {/* Card 4: PURPLE CAP (Winner in Main Box · Title in Bottom Bar) */}
           {purpleLeader && (
             <button
               onClick={() => go('stats')}
-              className="poster-card bg-[#7c2ae8] poster-halftone-light overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[210px]"
+              className="poster-card bg-[#7c2ae8] poster-halftone-light overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[215px]"
             >
               <div className="p-4 flex-1 flex flex-col justify-between relative overflow-hidden">
                 <img
                   src="/cricket-action/bowler-action.png"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute -right-2 top-1 h-28 w-auto object-contain opacity-30 invert group-hover:scale-105 transition-transform"
+                  className="pointer-events-none select-none absolute -right-2 top-1 h-28 w-auto object-contain opacity-25 invert group-hover:scale-105 transition-transform"
                 />
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="font-stadium text-[30px] text-white leading-none">4</span>
+                  <span className="font-stadium text-[28px] text-white leading-none">4</span>
                   <span className="px-2 py-0.5 rounded bg-[#0b0b0f] text-purple-300 font-mono text-[11px] font-black">
                     {purpleLeader.wicketsTaken} WKTS
                   </span>
                 </div>
                 <div className="relative z-10 mt-4">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/80">
-                    Most Wickets
+                  <div className="text-[10px] font-black uppercase tracking-widest text-white/80 truncate">
+                    {purpleLeader.teamName}
                   </div>
-                  <div className="font-stadium text-[36px] text-white leading-[0.88] mt-0.5">
-                    PURPLE CAP
+                  <div className="font-stadium text-[30px] sm:text-[32px] text-white leading-[0.88] mt-1 break-words">
+                    {purpleLeader.name}
                   </div>
                 </div>
               </div>
               <div className="bg-[#0b0b0f] text-[#f4efe6] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-stadium text-[17px] tracking-wide truncate group-hover:text-purple-300 transition-colors">
-                  {purpleLeader.name}
+                <span className="font-stadium text-[20px] tracking-wider text-purple-300 leading-none">
+                  PURPLE CAP
                 </span>
-                <span className="font-mono text-xs font-black text-purple-300 shrink-0">
+                <span className="font-mono text-xs font-black text-white/80 shrink-0">
                   {purpleLeader.wicketsTaken}W
                 </span>
               </div>
             </button>
           )}
 
-          {/* Card 5: TOURNAMENT MVP (Electric Blue / Hot Pink Stamp) */}
+          {/* Card 5: TOURNAMENT MVP (Winner in Main Box · Title in Bottom Bar) */}
           {mvpLeader && (
             <button
               onClick={() => go('stats')}
-              className="poster-card bg-[#ff2e88] poster-halftone-light overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[210px]"
+              className="poster-card bg-[#0b0b0f] poster-halftone-light overflow-hidden flex flex-col justify-between text-left cursor-pointer group min-h-[215px]"
             >
-              <div className="p-4 flex-1 flex flex-col justify-between relative overflow-hidden">
+              <div className="p-4 flex-1 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-[#172554] via-[#1d4ed8] to-[#0f172a]">
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="font-stadium text-[30px] text-white leading-none">5</span>
-                  <span className="px-2 py-0.5 rounded bg-[#0b0b0f] text-[#ff2e88] font-mono text-[11px] font-black inline-flex items-center gap-1">
+                  <span className="font-stadium text-[28px] text-white leading-none">5</span>
+                  <span className="px-2 py-0.5 rounded bg-[#ff6a17] text-[#0b0b0f] font-mono text-[11px] font-black inline-flex items-center gap-1">
                     <Flame className="w-3 h-3" />
                     {Math.round(mvpLeader.mvpPoints)} PTS
                   </span>
                 </div>
                 <div className="relative z-10 mt-4">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/85">
-                    Player of Season
+                  <div className="text-[10px] font-black uppercase tracking-widest text-white/80 truncate">
+                    {mvpLeader.teamName}
                   </div>
-                  <div className="font-stadium text-[36px] text-white leading-[0.88] mt-0.5">
-                    MVP
+                  <div className="font-stadium text-[30px] sm:text-[32px] text-white leading-[0.88] mt-1 break-words">
+                    {mvpLeader.name}
                   </div>
                 </div>
               </div>
-              <div className="bg-[#0b0b0f] text-[#f4efe6] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-stadium text-[17px] tracking-wide truncate group-hover:text-[#ff2e88] transition-colors">
-                  {mvpLeader.name}
+              <div className="bg-[#0b0b0f] text-[#f4efe6] px-3.5 py-2.5 flex items-center justify-between gap-2 border-t-2 border-[#ff6a17]/40">
+                <span className="font-stadium text-[20px] tracking-wider text-[#ff6a17] leading-none">
+                  TOURNAMENT MVP
                 </span>
-                <span className="font-mono text-xs font-black text-[#ff2e88] shrink-0">
+                <span className="font-mono text-xs font-black text-white/80 shrink-0">
                   {Math.round(mvpLeader.mvpPoints)}
                 </span>
               </div>

@@ -329,9 +329,9 @@
   clip-path: polygon(3% 4%, 98% 0%, 100% 98%, 10% 100%, 0% 76%);
 }
 
-/* Vibrant Hot Pink -> Electric Blue Diagonal Fan Poll Poster Surface */
+/* Deep Stadium Cobalt -> Electric Blue Fan Poll Surface (Harmonized with Poster Palette) */
 .poster-poll-bg {
-  background: linear-gradient(112deg, #ff2e88 0%, #ff2e88 53%, #1d5bff 53.3%, #1d5bff 100%);
+  background: linear-gradient(135deg, #0b1120 0%, #172554 52%, #1d5bff 100%);
 }
 
 /* Chunky High-Contrast Mouse-Friendly Horizontal Roster Scrollbar */
