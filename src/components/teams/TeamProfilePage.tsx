@@ -427,29 +427,29 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   });
 
   return (
-    <div className="space-y-4 sm:space-y-5 pb-12 animate-in fade-in duration-300">
-      {/* Role Access Alert Strip (Compact) */}
+    <div className="space-y-4 sm:space-y-5 pb-12 animate-in fade-in duration-300 text-[#f6f4f4]">
+      {/* Role Access Alert Strip (Dark Floodlight Glass) */}
       {isAuthorized ? (
-        <div className="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs">
+        <div className="px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-[#c8ff3d] shrink-0" />
             <span className="font-bold">
               {currentUser.role === 'admin'
                 ? 'Super Admin Mode Active: Edit team info, photos, and all squad members.'
                 : `Franchise Captain Authorized: Exclusive management access for ${team.name}.`}
             </span>
           </div>
-          <span className="px-2.5 py-0.5 rounded-lg bg-emerald-200 text-emerald-900 font-mono font-black text-[10px]">
+          <span className="px-2.5 py-0.5 rounded-lg bg-[#c8ff3d] text-[#07070a] font-mono font-black text-[10px]">
             EDIT ACCESS GRANTED
           </span>
         </div>
       ) : null}
 
-      {/* EDITORIAL DARK ATHLETE-STYLE TEAM PROFILE HERO (Matches Pogba Card & Rally Vibe) */}
-      <div className="relative rounded-2xl overflow-hidden bg-[#0a0a0c] text-[#f6f4f4] border border-[#1d1d22] shadow-2xl">
-        {/* Dramatic Red/Rally Orange Crescent Glow Halo */}
+      {/* FLOODLIGHT DARK STADIUM TEAM PROFILE HERO */}
+      <div className="relative rounded-2xl overflow-hidden bg-[#0a0b10] text-[#f6f4f4] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.75)] floodlight-beams">
+        {/* Dramatic Team-Color Floodlight Halo */}
         <div
-          className="pointer-events-none select-none absolute -top-20 -right-16 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] rounded-full opacity-35"
+          className="pointer-events-none select-none absolute -top-24 -right-16 w-[440px] h-[440px] sm:w-[560px] sm:h-[560px] rounded-full opacity-35"
           style={{
             background: `radial-gradient(circle, ${team.primaryColor || '#ff6a17'}cc 0%, #ff6a1744 48%, transparent 72%)`
           }}
@@ -539,7 +539,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 )}
               </div>
 
-              <h1 className="rally-display text-[#f6f4f4] text-[40px] sm:text-[50px] lg:text-[56px]">
+              <h1 className="font-stadium text-white text-[48px] sm:text-[60px] lg:text-[68px] leading-[0.88] drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
                 {team.name}
               </h1>
 
@@ -575,7 +575,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 </div>
                 <div className="py-3 flex items-center justify-between gap-3">
                   <span className="text-slate-400">Registered Squad</span>
-                  <span className="font-mono font-bold text-emerald-400">{team.players.length} Players ({verifiedCount} Verified)</span>
+                  <span className="font-mono font-bold text-[#c8ff3d]">{team.players.length} Players ({verifiedCount} Verified)</span>
                 </div>
               </div>
             </div>
@@ -784,14 +784,14 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
         </div>
       </div>
 
-      {/* PROFILE NAVIGATION TABS (Rally Monochrome Pills) */}
-      <div className="flex items-center gap-2 border-b border-[#090909]/15 pb-2.5 overflow-x-auto">
+      {/* PROFILE NAVIGATION TABS (Floodlight Dark Glass Pills) */}
+      <div className="flex items-center gap-2 border-b border-white/10 pb-3 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTabKey('squad')}
-          className={'px-4 py-2 rounded-full font-semibold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
+          className={'px-4 py-2 rounded-full font-bold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
             activeTabKey === 'squad'
-              ? 'bg-[#090909] text-[#f6f4f4]'
-              : 'bg-white text-[#575252] hover:text-[#090909] border border-[#090909]/15'
+              ? 'bg-[#ff6a17] text-[#07070a] shadow-[0_0_20px_rgba(255,106,23,0.35)]'
+              : 'bg-white/[0.05] text-slate-300 hover:text-white hover:bg-white/10 border border-white/10'
           )}
         >
           <Users className="w-4 h-4" />
@@ -800,57 +800,57 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
 
         <button
           onClick={() => setActiveTabKey('overview')}
-          className={'px-4 py-2 rounded-full font-semibold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
+          className={'px-4 py-2 rounded-full font-bold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
             activeTabKey === 'overview'
-              ? 'bg-[#090909] text-[#f6f4f4]'
-              : 'bg-white text-[#575252] hover:text-[#090909] border border-[#090909]/15'
+              ? 'bg-[#ff6a17] text-[#07070a] shadow-[0_0_20px_rgba(255,106,23,0.35)]'
+              : 'bg-white/[0.05] text-slate-300 hover:text-white hover:bg-white/10 border border-white/10'
           )}
         >
           <Info className="w-4 h-4" />
-          <span>Team Overview & Captain</span>
+          <span>Team Overview &amp; Captain</span>
         </button>
 
         <button
           onClick={() => setActiveTabKey('matches')}
-          className={'px-4 py-2 rounded-full font-semibold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
+          className={'px-4 py-2 rounded-full font-bold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
             activeTabKey === 'matches'
-              ? 'bg-[#090909] text-[#f6f4f4]'
-              : 'bg-white text-[#575252] hover:text-[#090909] border border-[#090909]/15'
+              ? 'bg-[#ff6a17] text-[#07070a] shadow-[0_0_20px_rgba(255,106,23,0.35)]'
+              : 'bg-white/[0.05] text-slate-300 hover:text-white hover:bg-white/10 border border-white/10'
           )}
         >
           <Calendar className="w-4 h-4" />
-          <span>Schedule & Results ({teamMatches.length})</span>
+          <span>Schedule &amp; Results ({teamMatches.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTabKey('media')}
-          className={'px-4 py-2 rounded-full font-semibold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
+          className={'px-4 py-2 rounded-full font-bold text-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
             activeTabKey === 'media'
-              ? 'bg-[#090909] text-[#f6f4f4]'
-              : 'bg-white text-[#575252] hover:text-[#090909] border border-[#090909]/15'
+              ? 'bg-[#ff6a17] text-[#07070a] shadow-[0_0_20px_rgba(255,106,23,0.35)]'
+              : 'bg-white/[0.05] text-slate-300 hover:text-white hover:bg-white/10 border border-white/10'
           )}
         >
           <Camera className="w-4 h-4" />
-          <span>Team Photos & Colors</span>
+          <span>Team Photos &amp; Colors</span>
         </button>
       </div>
 
-      {/* TAB 1: SQUAD ROSTER (3D HOLOGRAPHIC TILT CARDS + ACCESS GUARDS) */}
+      {/* TAB 1: SQUAD ROSTER (FLOODLIGHT + HOLOGRAPHIC TRADING CARDS) */}
       {activeTabKey === 'squad' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           
-          {/* Carousel / Filter Toolbar with Next & Prev Controls */}
-          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+          {/* Carousel / Filter Toolbar with Next & Prev Controls (Dark Floodlight Glass) */}
+          <div className="bento-tile !rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg sm:text-xl font-black text-slate-950 font-cabinet flex items-center gap-2">
-                  <span>Squad Player Cards</span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-900 text-white text-xs font-mono">
+                <h2 className="font-stadium text-[28px] sm:text-[32px] text-white flex items-center gap-2.5 leading-none">
+                  <span>Squad Trading Cards</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#c8ff3d] text-[#07070a] text-xs font-mono font-black">
                     {filteredPlayers.length}
                   </span>
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Scroll horizontally or click Prev / Next · Click any player card for full 2026 stats & career view
+                <p className="text-xs text-slate-400 mt-1">
+                  Scroll horizontally or click Prev / Next · Click any holographic card for full stats &amp; photo framing
                 </p>
               </div>
 
@@ -861,7 +861,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                       type="button"
                       onClick={() => scrollCarousel('prev')}
                       aria-label="Previous Players"
-                      className="w-9 h-9 rounded-full border border-slate-300 bg-white hover:bg-slate-900 hover:text-white hover:border-slate-900 text-slate-800 flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
+                      className="w-9 h-9 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white hover:text-[#07070a] text-white flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -869,19 +869,19 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                       type="button"
                       onClick={() => scrollCarousel('next')}
                       aria-label="Next Players"
-                      className="w-9 h-9 rounded-full bg-[#ff6a17] hover:bg-[#090909] text-[#090909] hover:text-white flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-[#ff6a17] hover:bg-[#c8ff3d] text-[#07070a] flex items-center justify-center transition-colors shadow-[0_0_20px_rgba(255,106,23,0.4)] cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
                 )}
 
-                <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <div className="flex items-center bg-white/[0.05] p-1 rounded-xl border border-white/10">
                   <button
                     type="button"
                     onClick={() => setSquadLayout('carousel')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all ${
-                      squadLayout === 'carousel' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all ${
+                      squadLayout === 'carousel' ? 'bg-white text-[#07070a]' : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <GalleryHorizontalEnd className="w-3.5 h-3.5" />
@@ -890,8 +890,8 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                   <button
                     type="button"
                     onClick={() => setSquadLayout('grid')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all ${
-                      squadLayout === 'grid' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all ${
+                      squadLayout === 'grid' ? 'bg-white text-[#07070a]' : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <LayoutGrid className="w-3.5 h-3.5" />
@@ -901,7 +901,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-white/10">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
                 <input
@@ -909,7 +909,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                   placeholder="Search player by name, jersey #, or tournament ID..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 placeholder-slate-400 outline-none font-medium text-xs transition-colors"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-white/12 bg-[#07070a] focus:border-[#ff6a17] text-white placeholder-slate-500 outline-none font-medium text-xs transition-colors"
                 />
               </div>
 
@@ -917,7 +917,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 <select
                   value={roleFilter}
                   onChange={e => setRoleFilter(e.target.value)}
-                  className="border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-slate-800 font-medium outline-none cursor-pointer hover:bg-white transition-colors"
+                  className="border border-white/12 bg-[#07070a] rounded-xl px-3 py-2 text-slate-200 font-medium outline-none cursor-pointer hover:border-[#ff6a17]/60 transition-colors"
                 >
                   <option value="all">All Roles ({team.players.length})</option>
                   <option value="pure_batter">Pure Batters</option>
@@ -931,7 +931,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 <select
                   value={authFilter}
                   onChange={e => setAuthFilter(e.target.value as any)}
-                  className="border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-slate-800 font-medium outline-none cursor-pointer hover:bg-white transition-colors"
+                  className="border border-white/12 bg-[#07070a] rounded-xl px-3 py-2 text-slate-200 font-medium outline-none cursor-pointer hover:border-[#ff6a17]/60 transition-colors"
                 >
                   <option value="all">All Verification Status</option>
                   <option value="verified">Verified Real Players</option>
@@ -945,17 +945,17 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                       setPlayerName('');
                       setShowAddPlayer(true);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#ff6a17] hover:bg-[#c8ff3d] text-[#07070a] font-black text-xs flex items-center gap-1.5 transition-all cursor-pointer"
                   >
-                    <Plus className="w-4 h-4 text-amber-300" />
-                    <span>Add Squad Player</span>
+                    <Plus className="w-4 h-4" />
+                    <span>Add Player</span>
                   </button>
                 ) : (
                   <button
                     onClick={() => openAuthModal(team.id)}
-                    className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center gap-1.5 border border-slate-200 transition-colors cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/12 text-slate-200 font-semibold text-xs flex items-center gap-1.5 border border-white/12 transition-colors cursor-pointer"
                   >
-                    <Lock className="w-4 h-4 text-slate-500" />
+                    <Lock className="w-3.5 h-3.5 text-[#ff6a17]" />
                     <span>Captain Auth to Add</span>
                   </button>
                 )}
@@ -963,13 +963,13 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
             </div>
           </div>
 
-          {/* Horizontal Scrollable Player Cards Deck (or Grid Toggle) */}
+          {/* Horizontal Scrollable Holographic Trading-Card Deck (or Grid Toggle) */}
           <div className="relative">
             <div
               ref={carouselRef}
               className={
                 squadLayout === 'carousel'
-                  ? 'flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 pt-0.5'
+                  ? 'flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pt-1'
                   : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
               }
             >
@@ -979,12 +979,15 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                   if (!a.isCaptain && b.isCaptain) return 1;
                   return ((b.mvpPoints || 0) - (a.mvpPoints || 0)) || ((b.runsScored || 0) - (a.runsScored || 0));
                 })
-                .map((player) => (
+                .map((player) => {
+                  const isBowler = player.role === 'fast_bowler' || player.role === 'spin_bowler';
+                  const paddedJersey = String(player.jerseyNumber ?? 0).padStart(2, '0');
+                  return (
                 <div
                   key={player.id}
                   className={
                     squadLayout === 'carousel'
-                      ? 'w-[285px] sm:w-[305px] shrink-0 snap-start'
+                      ? 'w-[288px] sm:w-[308px] shrink-0 snap-start'
                       : 'w-full'
                   }
                 >
@@ -993,24 +996,20 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                     className="h-full cursor-pointer group"
                     onClick={() => setEnlargedPlayer(player)}
                   >
-                    {/* Paul Pogba / Alexis Sanchez Dark Editorial Athlete Card */}
+                    {/* Holographic Collectible Trading-Card Foil Rim (Concept B + Floodlight) */}
                     <div
-                      className={
-                        'bg-[#0a0a0c] text-[#f6f4f4] rounded-2xl border overflow-hidden flex flex-col justify-between transition-all h-full shadow-xl group-hover:-translate-y-0.5 ' +
-                        (player.isCaptain
-                          ? 'border-[#ff6a17]/70'
-                          : player.isAuthenticated
-                            ? 'border-[#1e1e24] group-hover:border-[#ff6a17]/50'
-                            : 'border-dashed border-amber-400/60')
-                      }
+                      className={`h-full holo-foil-frame ${
+                        player.isCaptain ? 'holo-foil-frame-captain' : ''
+                      }`}
                     >
-                      {/* Full-Bleed Portrait with Dark Vignette Fade & Stacked Typography */}
-                      <div className="relative h-72 overflow-hidden bg-[#0a0a0c]">
-                        {/* Subtle Red/Orange Crescent Glow behind Shoulders */}
+                    <div className="bg-[#0b0c12] text-[#f6f4f4] rounded-[16.5px] overflow-hidden flex flex-col justify-between transition-all h-full">
+                      {/* Full-Bleed Portrait with Oversized Condensed Jersey Number & Dark Floodlight Fade */}
+                      <div className="relative h-72 overflow-hidden bg-[#0b0c12]">
+                        {/* Subtle Team-Color Floodlight Rim Halo */}
                         <div
                           className="pointer-events-none absolute -top-10 -left-10 w-56 h-56 rounded-full opacity-45"
                           style={{
-                            background: `radial-gradient(circle, ${team.primaryColor || '#ff6a17'}aa 0%, #ff6a1733 55%, transparent 72%)`
+                            background: `radial-gradient(circle, ${team.primaryColor || '#ff6a17'}bb 0%, #ff6a1733 55%, transparent 72%)`
                           }}
                         />
 
@@ -1029,47 +1028,53 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                           }}
                         />
 
-                        {/* Moody Vignette Gradient Fade into #0a0a0c */}
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/65 to-transparent" />
+                        {/* Moody Vignette Gradient Fade into #0b0c12 */}
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0c12] via-[#0b0c12]/55 to-transparent" />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0c12]/70 via-transparent to-transparent" />
 
-                        {/* Top Bar: Captain / WK / Verification */}
+                        {/* Oversized Trading-Card Jersey Number Stamp */}
+                        <div className="pointer-events-none select-none absolute top-11 left-3.5 z-10 font-stadium text-[64px] leading-none text-white/25 drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]">
+                          {paddedJersey}
+                        </div>
+
+                        {/* Top Bar: Captain / VC / WK / Role + Verified */}
                         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1">
                             {player.isCaptain && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#ff6a17] text-[#090909] text-[10px] font-black uppercase">
+                              <span className="px-2 py-0.5 rounded-full bg-[#ff6a17] text-[#07070a] text-[10px] font-black uppercase">
                                 Captain
                               </span>
                             )}
                             {player.isViceCaptain && !player.isCaptain && (
-                              <span className="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur text-white text-[10px] font-bold uppercase">
+                              <span className="px-2 py-0.5 rounded-full bg-[#c8ff3d] text-[#07070a] text-[10px] font-black uppercase">
                                 VC
                               </span>
                             )}
                             {player.isWicketKeeper && (
-                              <span className="px-2 py-0.5 rounded-full bg-sky-400 text-[#090909] text-[10px] font-black uppercase">
+                              <span className="px-2 py-0.5 rounded-full bg-sky-400 text-[#07070a] text-[10px] font-black uppercase">
                                 WK
                               </span>
                             )}
+                            <span className="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur border border-white/15 text-slate-200 text-[10px] font-mono font-bold uppercase">
+                              {getRoleShortLabel(player.role)}
+                            </span>
                           </div>
 
                           <span
-                            className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold bg-black/60 backdrop-blur border border-white/15 text-emerald-400"
+                            className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold bg-black/65 backdrop-blur border border-white/15 text-[#c8ff3d]"
                             title={player.isAuthenticated ? 'Verified Player' : 'Pending Verification'}
                           >
                             {player.isAuthenticated ? '✓' : '•'}
                           </span>
                         </div>
 
-                        {/* Stacked Typographic Overlay anchored over Dark Vignette Fade */}
+                        {/* Stacked Stadium Typographic Name Overlay */}
                         <div className="absolute bottom-3 left-4 right-4 z-10 flex items-end justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[11px] font-mono font-bold text-slate-300 tracking-wide">
-                              #{player.jerseyNumber} · {getRoleShortLabel(player.role)}
-                            </div>
-                            <h3 className="text-[22px] font-black font-cabinet text-white leading-[1.04] tracking-tight mt-0.5">
+                            <h3 className="font-stadium text-[28px] text-white leading-[0.9] tracking-tight">
                               <span className="block truncate">{player.name.split(' ')[0]}</span>
                               {player.name.split(' ').length > 1 && (
-                                <span className="block truncate">{player.name.split(' ').slice(1).join(' ')}</span>
+                                <span className="block truncate text-[#ff6a17]">{player.name.split(' ').slice(1).join(' ')}</span>
                               )}
                             </h3>
                             <p className="text-[11px] text-slate-400 font-medium truncate mt-1">
@@ -1087,36 +1092,43 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                         </div>
                       </div>
 
-                      {/* 3-Box Divided Attribute Strip (Pogba Reference Card) */}
-                      <div className="grid grid-cols-3 border-y border-white/10 divide-x divide-white/10 text-center py-2.5 bg-[#0a0a0c]">
+                      {/* 3-Box Trading-Card Stat Strip */}
+                      <div className="grid grid-cols-3 border-y border-white/10 divide-x divide-white/10 text-center py-2.5 bg-[#0e1017]">
                         <div className="px-1">
-                          <div className="text-sm font-black font-mono text-white">{player.matchesPlayed ?? 0}</div>
-                          <div className="text-[10px] text-slate-400">Matches</div>
+                          <div className="font-stadium text-[22px] text-white leading-none">{player.matchesPlayed ?? 0}</div>
+                          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-1">MAT</div>
                         </div>
                         <div className="px-1">
-                          <div className="text-sm font-black font-mono text-white">{Math.round(player.strikeRate || 0)}</div>
-                          <div className="text-[10px] text-slate-400">Strike Rate</div>
-                        </div>
-                        <div className="px-1">
-                          <div className="text-sm font-black font-mono text-white">
-                            {player.battingStyle === 'Left-hand Bat' ? 'Left' : 'Right'}
+                          <div className="font-stadium text-[22px] text-[#ff6a17] leading-none">
+                            {isBowler ? (player.wicketsTaken || 0) : (player.runsScored || 0)}
                           </div>
-                          <div className="text-[10px] text-slate-400">Batting</div>
+                          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-1">
+                            {isBowler ? 'WKTS' : 'RUNS'}
+                          </div>
+                        </div>
+                        <div className="px-1">
+                          <div className="font-stadium text-[22px] text-[#c8ff3d] leading-none">
+                            {isBowler ? (player.economy ? player.economy.toFixed(1) : '0.0') : Math.round(player.strikeRate || 0)}
+                          </div>
+                          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-1">
+                            {isBowler ? 'ECO' : 'SR'}
+                          </div>
                         </div>
                       </div>
 
                       {/* Clean Hairline Season Stats Rows */}
-                      <div className="px-4 pt-3 pb-2.5 space-y-2 text-xs flex-1 flex flex-col justify-between bg-[#0a0a0c]">
-                        <div className="text-[11px] font-semibold text-slate-400">Player stats</div>
+                      <div className="px-4 pt-2.5 pb-2 space-y-1.5 text-xs flex-1 flex flex-col justify-between bg-[#0b0c12]">
                         <div className="divide-y divide-white/[0.07]">
                           <div className="py-1.5 flex items-center justify-between">
-                            <span className="text-slate-400">Runs scored</span>
-                            <span className="font-mono font-bold text-white">{player.runsScored || 0}</span>
+                            <span className="text-slate-400">Runs · Sixes</span>
+                            <span className="font-mono font-bold text-white">
+                              {player.runsScored || 0} · {player.sixes || 0}×6
+                            </span>
                           </div>
                           <div className="py-1.5 flex items-center justify-between">
-                            <span className="text-slate-400">Wickets · Sixes</span>
+                            <span className="text-slate-400">Wickets · Batting</span>
                             <span className="font-mono font-bold text-white">
-                              {player.wicketsTaken || 0}W · {player.sixes || 0}×6
+                              {player.wicketsTaken || 0}W · {player.battingStyle === 'Left-hand Bat' ? 'LHB' : 'RHB'}
                             </span>
                           </div>
                           <div className="py-1.5 flex items-center justify-between">
@@ -1130,14 +1142,14 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
 
                       {/* Footer Action Bar */}
                       <div
-                        className="px-4 py-2.5 flex items-center justify-between border-t border-white/10 bg-[#0d0e12] text-xs"
+                        className="px-4 py-2.5 flex items-center justify-between border-t border-white/10 bg-[#0e1017] text-xs"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           onClick={() => setEnlargedPlayer(player)}
-                          className="text-[11px] font-black uppercase tracking-wider text-emerald-400 hover:text-[#ff6a17] transition-colors cursor-pointer"
+                          className="text-[11px] font-black uppercase tracking-wider text-[#c8ff3d] hover:text-[#ff6a17] transition-colors cursor-pointer"
                         >
-                          View Profile
+                          View Card
                         </button>
 
                         <div className="flex items-center gap-1.5">
@@ -1172,7 +1184,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                               <button
                                 onClick={() => setEnlargedPlayer(player)}
                                 className="p-1 rounded-md bg-white/5 hover:bg-white/15 text-slate-300 border border-white/10 transition-all cursor-pointer"
-                                title="Edit Player Info"
+                                title="Edit & Position Player Photo"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
@@ -1193,24 +1205,26 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                         </div>
                       </div>
                     </div>
+                    </div>
                   </HoloTiltCard>
                 </div>
-              ))}
+                  );
+                })}
             </div>
           </div>
 
           {/* CLUB HIGHLIGHTS & SOCIAL FEED (YOUTUBE & INSTAGRAM REELS) */}
-          <div className="bg-[#0a0a0c] text-[#f6f4f4] rounded-2xl border border-[#1d1d22] p-5 sm:p-6 shadow-xl space-y-5">
+          <div className="bento-tile !rounded-2xl text-[#f6f4f4] p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-[#ff6a17]">
+                <div className="text-[11px] font-black uppercase tracking-[0.14em] text-[#c8ff3d]">
                   Match Highlights &amp; Reels
                 </div>
-                <h3 className="text-xl sm:text-2xl font-black font-cabinet text-white flex items-center gap-2 mt-0.5">
+                <h3 className="font-stadium text-[28px] sm:text-[34px] text-white flex items-center gap-2 mt-1 leading-none">
                   <Video className="w-5 h-5 text-[#ff6a17]" />
                   <span>{team.name} Social Feed</span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-400 mt-1">
                   Watch match clips, YouTube highlights, and Instagram reels shared by the club.
                 </p>
               </div>

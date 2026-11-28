@@ -14,15 +14,18 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-[#090909] text-[#f6f4f4] border-t border-white/10">
+    <footer className="relative overflow-hidden bg-[#07070a] text-[#f6f4f4] border-t border-white/10">
+      {/* Subtle Top Floodlight Rim Glow */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#ff6a17]/60 to-transparent" />
       {/* Compact Pre-Footer CTA */}
       <div className="border-b border-white/10">
         <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-10 sm:py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <span className="rally-eyebrow text-[#ff6a17]">
+            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#c8ff3d]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#c8ff3d]" />
               Season 05 Invitational — Frankfurt
             </span>
-            <h2 className="rally-display mt-2 text-[32px] sm:text-[44px] text-[#f6f4f4]">
+            <h2 className="font-stadium mt-2 text-[40px] sm:text-[56px] text-white">
               Ready to get in the game?
             </h2>
             <p className="mt-1.5 text-[15px] text-[#f6f4f4]/65">

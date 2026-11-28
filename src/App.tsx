@@ -19,6 +19,7 @@ import { Footer } from './components/layout/Footer';
 const MainLayout: React.FC = () => {
   const {
     activeTab,
+    activeTeamProfileId,
     isAuthModalOpen,
     authModalTeamId,
     closeAuthModal,
@@ -27,9 +28,14 @@ const MainLayout: React.FC = () => {
   const [showEditTournamentModal, setShowEditTournamentModal] = useState(false);
 
   const isFullBleed = activeTab === 'overview' || activeTab === 'videos';
+  const isDarkStage = isFullBleed || (activeTab === 'teams' && Boolean(activeTeamProfileId));
 
   return (
-    <div className="min-h-screen bg-[#f6f4f4] text-[#090909] font-sans flex flex-col">
+    <div
+      className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${
+        isDarkStage ? 'bg-[#07070a] text-[#f6f4f4]' : 'bg-[#f6f4f4] text-[#090909]'
+      }`}
+    >
       {/* Rally Editorial Top Navigation */}
       <RuchiNavbar />
 

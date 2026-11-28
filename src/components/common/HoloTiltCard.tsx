@@ -74,27 +74,29 @@ export const HoloTiltCard: React.FC<HoloTiltCardProps> = ({
       >
         {children}
 
-        {/* Dynamic Refined Glare Overlay */}
+        {/* Dynamic Prismatic Holographic Foil Glare Overlay */}
         <div
           style={{
             background: isSpecial
-              ? 'radial-gradient(circle at ' + glare.x + '% ' + glare.y + '%, rgba(245, 158, 11, 0.25) 0%, rgba(255, 255, 255, 0.15) 40%, transparent 75%)'
-              : 'radial-gradient(circle at ' + glare.x + '% ' + glare.y + '%, rgba(255, 255, 255, 0.2) 0%, transparent 70%)',
+              ? `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255, 210, 90, 0.32) 0%, rgba(200, 255, 61, 0.16) 28%, rgba(255, 106, 23, 0.14) 52%, transparent 78%)`
+              : `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, 0.24) 0%, rgba(200, 255, 61, 0.12) 28%, rgba(56, 189, 248, 0.12) 50%, transparent 76%)`,
             opacity: glare.opacity,
-            mixBlendMode: 'soft-light',
+            mixBlendMode: 'screen',
             pointerEvents: 'none',
           }}
-          className="absolute inset-0 rounded-2xl transition-opacity duration-200 z-20 pointer-events-none"
+          className="absolute inset-0 rounded-[18px] transition-opacity duration-200 z-20 pointer-events-none"
         />
 
-        {/* Subtle Gold Shimmer Border for Captains */}
-        {isSpecial && isHovered && (
+        {/* Iridescent Shimmer Halo on Hover */}
+        {isHovered && (
           <div
             style={{
-              background: 'linear-gradient(' + (rotation.y * 10 + 45) + 'deg, #f59e0b, #fbbf24, #d97706, #f59e0b)',
+              background: isSpecial
+                ? `linear-gradient(${rotation.y * 10 + 45}deg, #ff6a17, #fde047, #c8ff3d, #ff6a17)`
+                : `linear-gradient(${rotation.y * 10 + 45}deg, #ff6a17, #c8ff3d, #38bdf8, #a855f7)`,
               backgroundSize: '200% 200%',
             }}
-            className="absolute -inset-0.5 rounded-2xl opacity-40 blur-xs -z-10 pointer-events-none"
+            className={`absolute -inset-0.5 rounded-[18px] ${isSpecial ? 'opacity-45' : 'opacity-25'} blur-sm -z-10 pointer-events-none transition-opacity duration-200`}
           />
         )}
       </div>

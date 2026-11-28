@@ -52,60 +52,61 @@ export const RuchiNavbar: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-[#090909] text-[#f6f4f4] transition-[border-color] duration-300 border-b ${
-        scrolled ? 'border-white/10' : 'border-white/5'
+      className={`sticky top-0 z-40 bg-[#07070a]/85 backdrop-blur-xl text-[#f6f4f4] transition-all duration-300 border-b ${
+        scrolled ? 'border-white/12 shadow-[0_8px_30px_rgba(0,0,0,0.6)]' : 'border-white/[0.06]'
       }`}
     >
-      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Rally Cricket Ball Wordmark */}
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Floodlight Stitched Cricket Ball Wordmark */}
         <button
           onClick={() => go('overview')}
           className="flex items-center gap-2.5 shrink-0 group cursor-pointer"
           aria-label="Home"
         >
-          <span className="relative w-8 h-8 rounded-full bg-[#ff6a17] flex items-center justify-center group-hover:scale-105 transition-transform">
-            <span className="absolute inset-[6px] rounded-full border-2 border-[#090909] border-dashed opacity-75" />
+          <span className="relative w-8 h-8 rounded-full bg-[#ff6a17] shadow-[0_0_20px_rgba(255,106,23,0.55)] flex items-center justify-center group-hover:scale-105 transition-transform">
+            <span className="absolute inset-[5px] rounded-full border-2 border-[#07070a] border-dashed opacity-80" />
           </span>
-          <span className="text-[19px] font-bold tracking-[-0.03em]">Ruchi Masters</span>
+          <span className="font-stadium text-[24px] tracking-[0.01em] text-white leading-none">
+            Ruchi Masters
+          </span>
         </button>
 
-        {/* Desktop links */}
-        <nav className="hidden lg:flex items-center gap-0.5">
+        {/* Desktop Glass Pill Nav Rail (Floodlight Signature) */}
+        <nav className="hidden lg:flex items-center gap-0.5 rounded-full bg-white/[0.04] border border-white/[0.09] px-1.5 py-1">
           {links.map(l => {
             const active = activeTab === l.id;
             return (
               <button
                 key={l.id}
                 onClick={() => go(l.id)}
-                className={`relative px-3 py-2 text-[14px] font-medium transition-colors cursor-pointer ${
-                  active ? 'text-[#f6f4f4]' : 'text-[#f6f4f4]/55 hover:text-[#f6f4f4]'
+                className={`relative px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-white/12 text-white shadow-inner'
+                    : 'text-[#f6f4f4]/60 hover:text-white hover:bg-white/[0.05]'
                 }`}
               >
                 {l.label}
-                {active && (
-                  <span className="absolute left-3 right-3 -bottom-[1px] h-[2px] bg-[#ff6a17]" />
-                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right actions: Direct Admin Panel / Team Login / My Profile + Live Scores */}
+        {/* Right actions: Direct Admin Panel / Team Login / My Profile + Glowing Live Scores */}
         <div className="hidden lg:flex items-center gap-2.5 shrink-0">
           {currentUser.role === 'admin' && (
             <button
               onClick={() => go('organizer')}
-              className="h-9 px-3.5 rounded-full bg-white/15 hover:bg-[#ff6a17] hover:text-[#090909] text-[13px] font-bold text-[#ff6a17] transition-colors cursor-pointer flex items-center gap-1.5"
+              className="h-9 px-3.5 rounded-full bg-[#c8ff3d]/15 hover:bg-[#c8ff3d] text-[#c8ff3d] hover:text-[#07070a] border border-[#c8ff3d]/30 text-[12px] font-bold transition-colors cursor-pointer flex items-center gap-1.5"
               title="Open Admin Command Center (Edit Fixtures, Standings & Stats)"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Admin Panel</span>
+              <span>Admin</span>
             </button>
           )}
           {currentUser.role === 'team' && currentUser.teamId && (
             <button
               onClick={() => openTeamProfile(currentUser.teamId!)}
-              className="h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/20 text-[13px] font-bold text-[#ff6a17] transition-colors cursor-pointer flex items-center gap-1.5"
+              className="h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/20 text-[12px] font-bold text-[#ff6a17] transition-colors cursor-pointer flex items-center gap-1.5"
               title="Go directly to your Team Profile"
             >
               <UserCheck className="w-3.5 h-3.5" />
@@ -114,17 +115,20 @@ export const RuchiNavbar: React.FC = () => {
           )}
           <button
             onClick={() => openAuthModal()}
-            className="h-9 px-3.5 rounded-full border border-white/25 hover:border-[#ff6a17] hover:text-[#ff6a17] text-[13px] font-medium text-[#f6f4f4] transition-colors cursor-pointer flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-full border border-white/15 hover:border-[#ff6a17] hover:text-[#ff6a17] text-[13px] font-medium text-[#f6f4f4]/85 transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <KeyRound className="w-3.5 h-3.5 text-[#ff6a17]" />
             <span>{currentUser.role === 'spectator' ? 'Team Login' : 'Switch Login'}</span>
           </button>
           <button
             onClick={() => go('live')}
-            className="rally-btn rally-btn-primary !h-9 !px-4 !text-[13px]"
+            className="rally-btn rally-btn-primary !h-9 !px-4 !text-[13px] shadow-[0_0_24px_rgba(255,106,23,0.45)] hover:shadow-[0_0_32px_rgba(255,106,23,0.65)]"
           >
-            {hasLive && <span className="w-1.5 h-1.5 rounded-full bg-[#090909]" />}
-            Live Scores
+            <span>Live Scores</span>
+            <span className="relative flex h-2 w-2">
+              <span className={`${hasLive ? 'live-beacon' : ''} absolute inline-flex h-full w-full rounded-full bg-[#07070a] opacity-60`} />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#07070a]" />
+            </span>
           </button>
         </div>
 

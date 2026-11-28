@@ -205,17 +205,17 @@ export const ClubEngagementZone: React.FC = () => {
 
   return (
     <section className="max-w-[1320px] mx-auto px-5 sm:px-8 pb-10 sm:pb-12">
-      <div className="border-t border-[#090909]/15 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left 6 Cols: Official Tournament Instagram Feed */}
-          <div className="lg:col-span-6 rounded-[6px] bg-white border border-[#090909]/12 p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="border-t border-white/10 pt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Left 6 Cols: Official Tournament Instagram Feed (Floodlight Glass Tile) */}
+          <div className="lg:col-span-6 bento-tile p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div className="flex-1 flex flex-col gap-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#090909] text-[#f6f4f4] text-[10px] font-bold uppercase tracking-wider">
-                    <Camera className="w-3 h-3 text-[#ff6a17]" /> Instagram Feed
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ff6a17] text-[#07070a] text-[10px] font-black uppercase tracking-wider">
+                    <Camera className="w-3 h-3" /> Instagram Feed
                   </span>
-                  <span className="rally-eyebrow text-[#736e6e]">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
                     {tournament.instagramHandle || '@ruchimasters'}
                   </span>
                 </div>
@@ -226,7 +226,7 @@ export const ClubEngagementZone: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowAddPostForm(v => !v)}
-                        className="px-2.5 py-1 rounded-full bg-[#ff6a17] hover:bg-[#ff8640] text-[#090909] text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-full bg-[#c8ff3d] hover:bg-[#d8ff66] text-[#07070a] text-[11px] font-black cursor-pointer inline-flex items-center gap-1"
                       >
                         <Plus className="w-3 h-3" />
                         <span>{showAddPostForm ? 'Hide' : 'Add Post'}</span>
@@ -234,7 +234,7 @@ export const ClubEngagementZone: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setEditingHandle(v => !v)}
-                        className="text-[11px] font-bold text-[#575252] hover:text-[#ff6a17] cursor-pointer"
+                        className="text-[11px] font-bold text-slate-400 hover:text-[#ff6a17] cursor-pointer"
                       >
                         {editingHandle ? 'Close' : 'Handle'}
                       </button>
@@ -244,7 +244,7 @@ export const ClubEngagementZone: React.FC = () => {
                     href={tournament.instagramUrl || 'https://www.instagram.com/'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#f6f4f4] hover:bg-[#090909] hover:text-white border border-[#090909]/15 text-[11px] font-bold text-[#090909] transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/[0.06] hover:bg-[#ff6a17] hover:text-[#07070a] border border-white/12 text-[11px] font-bold text-white transition-colors"
                   >
                     <span>Follow</span>
                     <ExternalLink className="w-3 h-3" />
@@ -253,35 +253,35 @@ export const ClubEngagementZone: React.FC = () => {
               </div>
 
               <div>
-                <h3 className="rally-h2 text-[24px] sm:text-[28px]">
+                <h3 className="font-stadium text-[32px] sm:text-[38px] text-white leading-none">
                   Tournament Instagram moments
                 </h3>
-                <p className="text-xs text-[#736e6e] mt-1">
+                <p className="text-xs text-slate-400 mt-1.5">
                   Matchday highlights, reels, and official updates from the ground.
                 </p>
               </div>
 
               {isAdmin() && editingHandle && (
-                <form onSubmit={handleSaveHandle} className="p-3 rounded-[6px] bg-[#f6f4f4] border border-[#090909]/15 space-y-2 text-xs">
+                <form onSubmit={handleSaveHandle} className="p-3 rounded-xl bg-white/[0.04] border border-white/12 space-y-2 text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="text"
                       value={handleInput}
                       onChange={e => setHandleInput(e.target.value)}
                       placeholder="@ruchimasters"
-                      className="px-2.5 py-1.5 rounded bg-white border border-[#090909]/15 font-semibold outline-none"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#07070a] border border-white/15 text-white font-semibold outline-none focus:border-[#ff6a17]"
                     />
                     <input
                       type="url"
                       value={profileUrlInput}
                       onChange={e => setProfileUrlInput(e.target.value)}
                       placeholder="https://instagram.com/yourhandle"
-                      className="px-2.5 py-1.5 rounded bg-white border border-[#090909]/15 font-semibold outline-none"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#07070a] border border-white/15 text-white font-semibold outline-none focus:border-[#ff6a17]"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-3 py-1.5 rounded bg-[#090909] text-white font-bold text-[11px] cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#ff6a17] text-[#07070a] font-black text-[11px] cursor-pointer"
                   >
                     Save Instagram Profile
                   </button>
@@ -289,8 +289,8 @@ export const ClubEngagementZone: React.FC = () => {
               )}
 
               {isAdmin() && showAddPostForm && (
-                <form onSubmit={handleAddInstagramPost} className="p-3 rounded-[6px] bg-[#f6f4f4] border border-[#090909]/15 space-y-2 text-xs">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#575252]">
+                <form onSubmit={handleAddInstagramPost} className="p-3 rounded-xl bg-white/[0.04] border border-white/12 space-y-2 text-xs">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#c8ff3d]">
                     Embed Tournament Instagram Post / Reel
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2">
@@ -300,24 +300,24 @@ export const ClubEngagementZone: React.FC = () => {
                       value={newIgUrl}
                       onChange={e => { setNewIgUrl(e.target.value); setIgError(''); }}
                       placeholder="https://www.instagram.com/reel/... or /p/..."
-                      className="flex-1 px-2.5 py-1.5 rounded bg-white border border-[#090909]/15 font-medium outline-none"
+                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#07070a] border border-white/15 text-white font-medium outline-none focus:border-[#ff6a17]"
                     />
                     <input
                       type="text"
                       value={newIgCaption}
                       onChange={e => setNewIgCaption(e.target.value)}
                       placeholder="Caption (optional)"
-                      className="sm:w-36 px-2.5 py-1.5 rounded bg-white border border-[#090909]/15 font-medium outline-none"
+                      className="sm:w-36 px-2.5 py-1.5 rounded-lg bg-[#07070a] border border-white/15 text-white font-medium outline-none focus:border-[#ff6a17]"
                     />
                     <button
                       type="submit"
-                      className="px-3 py-1.5 rounded bg-[#ff6a17] hover:bg-[#ff8640] text-[#090909] font-black flex items-center justify-center gap-1 shrink-0 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#ff6a17] hover:bg-[#ff8640] text-[#07070a] font-black flex items-center justify-center gap-1 shrink-0 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Save</span>
                     </button>
                   </div>
-                  {igError && <p className="text-[11px] text-rose-600 font-semibold">{igError}</p>}
+                  {igError && <p className="text-[11px] text-rose-400 font-semibold">{igError}</p>}
                 </form>
               )}
 
@@ -333,8 +333,8 @@ export const ClubEngagementZone: React.FC = () => {
                             onClick={() => setActivePostIdx(idx)}
                             className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 cursor-pointer ${
                               idx === activePostIdx
-                                ? 'bg-[#090909] text-white'
-                                : 'bg-[#f6f4f4] text-[#575252] border border-[#090909]/15'
+                                ? 'bg-[#ff6a17] text-[#07070a]'
+                                : 'bg-white/[0.06] text-slate-300 border border-white/12'
                             }`}
                           >
                             Post {idx + 1}
@@ -345,7 +345,7 @@ export const ClubEngagementZone: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteInstagramPost(activeIgPost.id)}
-                          className="px-2 py-1 rounded bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
                           title="Remove this post"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -355,7 +355,7 @@ export const ClubEngagementZone: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="flex-1 min-h-[430px] rounded-[6px] border border-[#090909]/12 overflow-hidden bg-white">
+                  <div className="flex-1 min-h-[430px] rounded-xl border border-white/15 overflow-hidden bg-white">
                     <iframe
                       src={parsedActiveIg.embedUrl}
                       title={activeIgPost?.title || 'Tournament Instagram Post'}
@@ -373,14 +373,14 @@ export const ClubEngagementZone: React.FC = () => {
                       href={tournament.instagramUrl || 'https://www.instagram.com/'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group relative min-h-[160px] rounded-[6px] overflow-hidden bg-[#191717]"
+                      className="group relative min-h-[160px] rounded-xl overflow-hidden bg-[#14161f] border border-white/10"
                     >
                       <img
                         src={item.url}
                         alt={item.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#07070a]/90 via-black/20 to-transparent" />
                       <div className="absolute bottom-2 left-2.5 right-2.5 text-[11px] font-bold text-white line-clamp-1">
                         {item.title}
                       </div>
@@ -390,7 +390,7 @@ export const ClubEngagementZone: React.FC = () => {
               )}
             </div>
 
-            <div className="pt-3 border-t border-[#090909]/10 flex items-center justify-between text-[12px] text-[#575252]">
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[12px] text-slate-400">
               <span>
                 {igPosts.length > 0
                   ? `${igPosts.length} featured Instagram ${igPosts.length === 1 ? 'post' : 'posts'}`
@@ -400,52 +400,51 @@ export const ClubEngagementZone: React.FC = () => {
                 href={tournament.instagramUrl || 'https://www.instagram.com/'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-[#090909] hover:text-[#ff6a17] flex items-center gap-1"
+                className="font-bold text-[#ff6a17] hover:text-[#c8ff3d] flex items-center gap-1 transition-colors"
               >
                 Open Instagram <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
 
-          {/* Right 6 Cols: Locker-Room Community Polls & Predictions */}
-          <div className="lg:col-span-6 relative overflow-hidden rounded-[6px] bg-[#090909] text-[#f6f4f4] p-5 sm:p-6 flex flex-col justify-between gap-4">
-            {/* White-Outline Cover Drive Batter Graphic on Right Edge */}
+          {/* Right 6 Cols: Floodlight Fan Predictions & Polls */}
+          <div className="lg:col-span-6 bento-tile relative overflow-hidden p-5 sm:p-6 flex flex-col justify-between gap-4">
             <img
               src="/cricket-action/batter-outline.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -right-4 -bottom-4 h-72 w-auto object-contain opacity-15"
+              className="pointer-events-none select-none absolute -right-4 -bottom-4 h-72 w-auto object-contain opacity-[0.1]"
             />
 
             <div className="relative z-10 flex-1 flex flex-col gap-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ff6a17] text-[#090909] text-[10px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#c8ff3d] text-[#07070a] text-[10px] font-black uppercase tracking-wider">
                     <Flame className="w-3 h-3" /> Fan &amp; Player Pulse
                   </span>
-                  <span className="rally-eyebrow text-[#f6f4f4]/60">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
                     {grandTotalVotes} Community Votes
                   </span>
                 </div>
               </div>
 
               <div>
-                <h3 className="rally-h2 text-[24px] sm:text-[28px] text-[#f6f4f4]">
+                <h3 className="font-stadium text-[32px] sm:text-[38px] text-white leading-none">
                   Matchday predictions &amp; polls
                 </h3>
-                <p className="text-xs text-[#f6f4f4]/60 mt-1">
+                <p className="text-xs text-slate-400 mt-1.5">
                   Vote on title contenders, MVP favorites, matchdays &amp; group battles.
                 </p>
               </div>
 
               <div className="flex-1 flex flex-col justify-between gap-3">
                 {/* Poll 1: Championship Contenders */}
-                <div className="rounded-[6px] bg-white/[0.06] backdrop-blur-[2px] border border-white/10 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#f6f4f4]/60 mb-2">
+                <div className="rounded-xl bg-white/[0.04] backdrop-blur-sm border border-white/[0.09] p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
                     <span className="uppercase tracking-wider font-bold text-[#ff6a17]">
                       Next Trophy Contender · Who Lifts the Cup?
                     </span>
-                    <span>{totalWinnerVotes} votes</span>
+                    <span className="font-mono">{totalWinnerVotes} votes</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -456,10 +455,10 @@ export const ClubEngagementZone: React.FC = () => {
                         <button
                           key={club}
                           onClick={() => handleWinnerVote(club)}
-                          className={`px-2.5 py-2 rounded-[6px] border text-left flex items-center justify-between gap-2 text-[12px] font-bold transition-all cursor-pointer ${
+                          className={`px-2.5 py-2 rounded-lg border text-left flex items-center justify-between gap-2 text-[12px] font-bold transition-all cursor-pointer ${
                             active
-                              ? 'bg-[#ff6a17] text-[#090909] border-[#ff6a17]'
-                              : 'bg-white/5 text-[#f6f4f4] border-white/15 hover:border-[#ff6a17]'
+                              ? 'bg-[#ff6a17] text-[#07070a] border-[#ff6a17] shadow-[0_0_16px_rgba(255,106,23,0.35)]'
+                              : 'bg-white/[0.04] text-slate-100 border-white/10 hover:border-[#ff6a17]/60'
                           }`}
                         >
                           <span className="truncate flex items-center gap-1">
@@ -473,22 +472,22 @@ export const ClubEngagementZone: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Poll 2: Featured Matchday Vote */}
-                <div className="rounded-[6px] bg-white/[0.06] backdrop-blur-[2px] border border-white/10 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#f6f4f4]/60 mb-2">
-                    <span className="uppercase tracking-wider font-bold text-[#ff6a17]">
+                {/* Poll 2: Featured Matchday Vote (Orange vs Electric Lime Bars) */}
+                <div className="rounded-xl bg-white/[0.04] backdrop-blur-sm border border-white/[0.09] p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                    <span className="uppercase tracking-wider font-bold text-[#c8ff3d]">
                       Featured Matchday Poll · Who Wins?
                     </span>
-                    <span>{totalMatchVotes} votes</span>
+                    <span className="font-mono">{totalMatchVotes} votes</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       onClick={() => handleMatchVote('A')}
-                      className={`h-9 px-3 rounded-[6px] border text-left flex items-center justify-between text-[12px] font-bold transition-all cursor-pointer ${
+                      className={`h-9 px-3 rounded-lg border text-left flex items-center justify-between text-[12px] font-bold transition-all cursor-pointer ${
                         polls.matchVote === 'A'
-                          ? 'bg-[#ff6a17] text-[#090909] border-[#ff6a17]'
-                          : 'bg-white/5 text-[#f6f4f4] border-white/15 hover:border-[#ff6a17]'
+                          ? 'bg-[#ff6a17] text-[#07070a] border-[#ff6a17]'
+                          : 'bg-white/[0.04] text-slate-100 border-white/10 hover:border-[#ff6a17]/60'
                       }`}
                     >
                       <span className="truncate flex items-center gap-1.5">
@@ -500,10 +499,10 @@ export const ClubEngagementZone: React.FC = () => {
 
                     <button
                       onClick={() => handleMatchVote('B')}
-                      className={`h-9 px-3 rounded-[6px] border text-left flex items-center justify-between text-[12px] font-bold transition-all cursor-pointer ${
+                      className={`h-9 px-3 rounded-lg border text-left flex items-center justify-between text-[12px] font-bold transition-all cursor-pointer ${
                         polls.matchVote === 'B'
-                          ? 'bg-[#ff6a17] text-[#090909] border-[#ff6a17]'
-                          : 'bg-white/5 text-[#f6f4f4] border-white/15 hover:border-[#ff6a17]'
+                          ? 'bg-[#c8ff3d] text-[#07070a] border-[#c8ff3d]'
+                          : 'bg-white/[0.04] text-slate-100 border-white/10 hover:border-[#c8ff3d]/60'
                       }`}
                     >
                       <span className="truncate flex items-center gap-1.5">
@@ -514,21 +513,25 @@ export const ClubEngagementZone: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="mt-2 h-1.5 w-full rounded-full bg-white/15 overflow-hidden flex">
+                  <div className="mt-2.5 h-2 w-full rounded-full bg-white/10 overflow-hidden flex gap-0.5">
                     <div
-                      className="h-full bg-[#ff6a17] transition-all duration-300"
+                      className="h-full bg-[#ff6a17] rounded-l-full transition-all duration-300"
                       style={{ width: `${pctA}%` }}
+                    />
+                    <div
+                      className="h-full bg-[#c8ff3d] rounded-r-full transition-all duration-300"
+                      style={{ width: `${pctB}%` }}
                     />
                   </div>
                 </div>
 
                 {/* Poll 3: Fan MVP / Orange Cap Favorite */}
-                <div className="rounded-[6px] bg-white/[0.06] backdrop-blur-[2px] border border-white/10 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#f6f4f4]/60 mb-2">
-                    <span className="uppercase tracking-wider font-bold text-[#f6f4f4]">
+                <div className="rounded-xl bg-white/[0.04] backdrop-blur-sm border border-white/[0.09] p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                    <span className="uppercase tracking-wider font-bold text-white">
                       Fan Favorite · MVP &amp; Orange Cap Pick
                     </span>
-                    <span>{totalMvpVotes} votes</span>
+                    <span className="font-mono">{totalMvpVotes} votes</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -539,10 +542,10 @@ export const ClubEngagementZone: React.FC = () => {
                         <button
                           key={playerName}
                           onClick={() => handleMvpVote(playerName)}
-                          className={`px-2.5 py-2 rounded-[6px] border text-left flex items-center justify-between gap-2 text-[12px] font-bold transition-all cursor-pointer ${
+                          className={`px-2.5 py-2 rounded-lg border text-left flex items-center justify-between gap-2 text-[12px] font-bold transition-all cursor-pointer ${
                             active
-                              ? 'bg-[#ff6a17] text-[#090909] border-[#ff6a17]'
-                              : 'bg-white/5 text-[#f6f4f4] border-white/15 hover:border-[#ff6a17]'
+                              ? 'bg-[#c8ff3d] text-[#07070a] border-[#c8ff3d]'
+                              : 'bg-white/[0.04] text-slate-100 border-white/10 hover:border-[#c8ff3d]/60'
                           }`}
                         >
                           <span className="truncate flex items-center gap-1">
@@ -557,12 +560,12 @@ export const ClubEngagementZone: React.FC = () => {
                 </div>
 
                 {/* Poll 4: Toughest Group ("Group of Death") */}
-                <div className="rounded-[6px] bg-white/[0.06] backdrop-blur-[2px] border border-white/10 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#f6f4f4]/60 mb-2">
-                    <span className="uppercase tracking-wider font-bold text-[#f6f4f4]">
+                <div className="rounded-xl bg-white/[0.04] backdrop-blur-sm border border-white/[0.09] p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                    <span className="uppercase tracking-wider font-bold text-white">
                       Toughest 2026 &ldquo;Group of Death&rdquo;?
                     </span>
-                    <span>{totalGroupVotes} votes</span>
+                    <span className="font-mono">{totalGroupVotes} votes</span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -574,10 +577,10 @@ export const ClubEngagementZone: React.FC = () => {
                         <button
                           key={grp}
                           onClick={() => handleGroupVote(grp)}
-                          className={`p-2 rounded-[6px] border text-left transition-all cursor-pointer ${
+                          className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
                             active
-                              ? 'bg-[#ff6a17] text-[#090909] border-[#ff6a17]'
-                              : 'bg-white/5 text-[#f6f4f4] border-white/15 hover:border-[#ff6a17]'
+                              ? 'bg-[#ff6a17] text-[#07070a] border-[#ff6a17]'
+                              : 'bg-white/[0.04] text-slate-100 border-white/10 hover:border-[#ff6a17]/60'
                           }`}
                         >
                           <div className="text-[12px] font-bold flex items-center justify-between">
@@ -592,14 +595,14 @@ export const ClubEngagementZone: React.FC = () => {
               </div>
             </div>
 
-            <div className="relative z-10 pt-3 border-t border-white/10 flex items-center justify-between text-[12px] text-[#f6f4f4]/65">
+            <div className="relative z-10 pt-3 border-t border-white/10 flex items-center justify-between text-[12px] text-slate-400">
               <span>Tap any option above to cast your vote</span>
               <button
                 onClick={() => {
                   setActiveTab('pickem');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="font-bold text-[#ff6a17] hover:underline flex items-center gap-1 cursor-pointer"
+                className="font-bold text-[#c8ff3d] hover:text-[#ff6a17] flex items-center gap-1 transition-colors cursor-pointer"
               >
                 Open Full Pick&apos;Em Challenge <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
