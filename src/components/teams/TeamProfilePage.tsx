@@ -97,6 +97,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [dragOverPlayerId, setDragOverPlayerId] = useState<string | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [brokenPhotoIds, setBrokenPhotoIds] = useState<Record<string, boolean>>({});
 
   // Titles & History Form State
   const [showAddTitleForm, setShowAddTitleForm] = useState(false);
@@ -377,8 +378,18 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   };
 
   const hasRealPlayerPhoto = (p: Player) => {
+    if (brokenPhotoIds[p.id]) return false;
     const src = p.photoUrl || p.avatar || '';
     return Boolean(src) && !src.includes('photo-1534528741775-53994a69daeb');
+  };
+
+  const getPlayerIdPassNo = (p: Player, idx: number) => {
+    if (p.idProofNumber && p.idProofNumber.trim()) return p.idProofNumber.trim();
+    const clubTag = (team.code || team.name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'CLB')
+      .toUpperCase()
+      .slice(0, 3);
+    const num = String(p.jerseyNumber || idx + 1).padStart(2, '0');
+    return `RM26-${clubTag}-${num}`;
   };
 
   // Motivating Club Top Performers & Internal Squad Leaderboards
@@ -1669,13 +1680,16 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                                   </div>
                                 </div>
 
-                                {/* Player Portrait Right (Or Bespoke Cricket Silhouette — No Random Stock Faces!) */}
+                                {/* Player Portrait Right (Or Bespoke Cricket Silhouette — Zero Broken Images!) */}
                                 <div className="absolute right-0 bottom-0 top-0 w-[58%] overflow-hidden">
                                   {realPhoto ? (
                                     <img
                                       src={player.photoUrl || player.avatar}
                                       alt={player.name}
                                       draggable={false}
+                                      onError={() =>
+                                        setBrokenPhotoIds(prev => (prev[player.id] ? prev : { ...prev, [player.id]: true }))
+                                      }
                                       style={{
                                         objectPosition: `${player.photoPosX ?? 50}% ${player.photoPosY ?? 20}%`,
                                         transform: `scale(${player.photoZoom ?? 1})`,
@@ -1783,18 +1797,21 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                                 </span>
                               </div>
 
-                              {/* Action Strip (ID Pass + Reorder Nudge + Captain Photo/Edit/Delete) */}
+                              {/* Action Strip (ID Pass + Number + Reorder Nudge + Captain Photo/Edit/Delete) */}
                               <div
-                                className="px-3 py-2 bg-[#0b0b0f] border-t border-white/10 flex items-center justify-between gap-1 text-[10px]"
+                                className="px-3 py-2 bg-[#0b0b0f] border-t border-white/10 flex items-center justify-between gap-1.5 text-[10px]"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1.5 min-w-0">
                                   <button
                                     onClick={() => setSelectedCertPlayer(player)}
-                                    className="px-2.5 py-1 rounded bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] font-black uppercase tracking-wider transition-colors cursor-pointer"
-                                    title="View Official Player ID"
+                                    className="px-2 py-1 rounded bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] font-black uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1.5 max-w-full"
+                                    title="View Official Player ID Pass (Captains/Admins can edit ID number via player card)"
                                   >
-                                    ID Pass
+                                    <span className="text-[#ff6a17] group-hover:text-current shrink-0">ID</span>
+                                    <span className="font-mono text-[10px] tracking-tight truncate">
+                                      {getPlayerIdPassNo(player, index)}
+                                    </span>
                                   </button>
 
                                   {isAuthorized && isReorderMode && (

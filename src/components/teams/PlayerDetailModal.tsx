@@ -48,7 +48,8 @@ export const PlayerDetailModal: React.FC<Props> = ({ player, team, onClose }) =>
   const [isAdjustingPhoto, setIsAdjustingPhoto] = useState(false);
   const photoBoxRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-  const [idProofNumber, setIdProofNumber] = useState(player.idProofNumber || '');
+  const defaultTempIdPass = `RM26-${(team.code || team.name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'CLB').toUpperCase().slice(0, 3)}-${String(player.jerseyNumber || 1).padStart(2, '0')}`;
+  const [idProofNumber, setIdProofNumber] = useState(player.idProofNumber || defaultTempIdPass);
 
   const [isUploading, setIsUploading] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
@@ -474,14 +475,14 @@ export const PlayerDetailModal: React.FC<Props> = ({ player, team, onClose }) =>
 
             <div>
               <label className="block font-black uppercase tracking-wider text-slate-700 mb-1">
-                Tournament Player ID
+                ID Pass Number (Editable)
               </label>
               <input
                 type="text"
                 disabled={!isAuthorized}
                 value={idProofNumber}
                 onChange={(e) => setIdProofNumber(e.target.value)}
-                placeholder="Official ID"
+                placeholder="e.g. RM26-TIT-01"
                 className="w-full p-2.5 rounded-xl border-2 border-slate-900 bg-slate-50 focus:bg-white disabled:bg-slate-100 font-mono font-bold text-xs outline-none"
               />
             </div>

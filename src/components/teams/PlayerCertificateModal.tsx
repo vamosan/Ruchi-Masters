@@ -164,8 +164,11 @@ export const PlayerCertificateModal: React.FC<Props> = ({ player, team, onClose 
                   <span className="font-bold text-slate-900 truncate block">{player.battingStyle}</span>
                 </div>
                 <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                  <span className="text-slate-400 font-medium block text-[10px]">TOURNAMENT ID NUMBER</span>
-                  <span className="font-mono font-bold text-slate-900">{player.idProofNumber || ('RUCHI-' + team.code + '-1099')}</span>
+                  <span className="text-slate-400 font-medium block text-[10px]">ID PASS NUMBER</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {player.idProofNumber ||
+                      `RM26-${(team.code || team.name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'CLB').toUpperCase().slice(0, 3)}-${String(player.jerseyNumber || 1).padStart(2, '0')}`}
+                  </span>
                 </div>
                 <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                   <span className="text-slate-400 font-medium block text-[10px]">AUTHENTICATED DATE</span>
