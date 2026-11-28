@@ -19,6 +19,7 @@ import { Footer } from './components/layout/Footer';
 const MainLayout: React.FC = () => {
   const {
     activeTab,
+    activeTeamProfileId,
     isAuthModalOpen,
     authModalTeamId,
     closeAuthModal,
@@ -26,17 +27,20 @@ const MainLayout: React.FC = () => {
 
   const [showEditTournamentModal, setShowEditTournamentModal] = useState(false);
 
-  const isFullBleed = activeTab === 'overview' || activeTab === 'videos';
+  const isFullBleed =
+    activeTab === 'overview' ||
+    activeTab === 'videos' ||
+    (activeTab === 'teams' && Boolean(activeTeamProfileId));
 
   return (
     <div className="min-h-screen bg-[#f4efe6] text-[#0b0b0f] font-sans flex flex-col">
-      {/* Rally Editorial Top Navigation */}
+      {/* Immersive Matchday Poster Top Navigation */}
       <RuchiNavbar />
 
       {/* Main Content */}
       {isFullBleed ? (
         <main className="flex-1 min-w-0">
-          <HomePage />
+          {activeTab === 'teams' ? <TeamList /> : <HomePage />}
         </main>
       ) : (
         <div className="flex-1 max-w-[1320px] w-full mx-auto px-5 sm:px-8 py-6 sm:py-8">

@@ -80,6 +80,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
   const [socialPostUrl, setSocialPostUrl] = useState('');
   const [socialPostTitle, setSocialPostTitle] = useState('');
   const [socialPostError, setSocialPostError] = useState('');
+  const [showAddVideoForm, setShowAddVideoForm] = useState(false);
   const [photoPosX, setPhotoPosX] = useState<number>(team.teamPhotoPosX ?? 50);
   const [photoPosY, setPhotoPosY] = useState<number>(team.teamPhotoPosY ?? 35);
   const [photoZoom, setPhotoZoom] = useState<number>(team.teamPhotoZoom ?? 1);
@@ -432,41 +433,55 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
       : '#1d5bff';
 
   return (
-    <div className="space-y-5 pb-12 animate-in fade-in duration-300 text-[#0b0b0f]">
-      {/* Role Access Alert Strip (Crisp Matchday Poster Banner) */}
-      {isAuthorized ? (
-        <div className="px-4 py-2.5 rounded-xl bg-[#0b0b0f] text-[#f4efe6] border-2 border-[#0b0b0f] shadow-[3px_3px_0px_#ff6a17] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#ff6a17] shrink-0" />
-            <span className="font-bold">
-              {currentUser.role === 'admin'
-                ? 'Super Admin Mode Active: Edit team info, photos, and all squad members.'
-                : `Franchise Captain Authorized: Exclusive management access for ${team.name}.`}
-            </span>
-          </div>
-          <span className="px-2.5 py-0.5 rounded-md bg-[#ff6a17] text-[#0b0b0f] font-mono font-black text-[10px]">
-            EDIT ACCESS GRANTED
-          </span>
-        </div>
-      ) : null}
-
-      {/* MATCHDAY POSTER COLOR-BLOCKED SPLIT TEAM HERO (Matches Concept B Mockup) */}
-      <div className="relative rounded-2xl overflow-hidden border-[3px] border-[#0b0b0f] shadow-[8px_8px_0px_#0b0b0f] bg-[#0b0b0f] text-white">
-        {/* Top Color-Blocked Halftone Band */}
+    <div className="w-full min-h-screen bg-[#f4efe6] text-[#0b0b0f] animate-in fade-in duration-300">
+      {/* FULL-BLEED MATCHDAY POSTER SPLIT TEAM HERO (Flush Under Navbar — Exact Concept B Layout) */}
+      <section className="relative w-full overflow-hidden bg-[#0b0b0f] text-white border-b-[3px] border-[#0b0b0f]">
+        {/* Top ~54% Vibrant Club Color Band with Halftone Fade */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-[56%] poster-halftone-light opacity-95"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[54%]"
           style={{ backgroundColor: heroAccentColor }}
+        >
+          <div className="absolute inset-0 poster-halftone-light opacity-55" />
+          <div
+            className="absolute inset-x-0 bottom-0 h-16"
+            style={{
+              background: 'linear-gradient(to bottom, transparent, rgba(11, 11, 15, 0.35))',
+            }}
+          />
+        </div>
+
+        {/* Bottom-Left & Bottom-Right Subtle Halftone Blue Glow on Black Band */}
+        <div
+          className="pointer-events-none absolute left-0 bottom-0 w-72 h-32 opacity-30 poster-halftone-light"
+          style={{
+            background: `radial-gradient(ellipse at 0% 100%, ${heroAccentColor} 0%, transparent 72%)`,
+          }}
+        />
+        <div
+          className="pointer-events-none absolute right-0 bottom-0 w-72 h-32 opacity-30 poster-halftone-light"
+          style={{
+            background: `radial-gradient(ellipse at 100% 100%, ${heroAccentColor} 0%, transparent 72%)`,
+          }}
         />
 
-        {/* Minimal Top Header Bar */}
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-3.5 border-b-2 border-[#0b0b0f]/40 bg-[#0b0b0f]/80 backdrop-blur-md">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white hover:text-[#ff6a17] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>All Squads</span>
-          </button>
+        {/* Slim Floating Utility Bar Directly Over the Color Band */}
+        <div className="relative z-20 max-w-[1320px] mx-auto px-5 sm:px-8 pt-3.5 pb-1 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0b0b0f]/65 hover:bg-[#0b0b0f] border border-white/25 text-[11px] font-black uppercase tracking-wider text-white transition-colors cursor-pointer backdrop-blur-sm"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>All Squads</span>
+            </button>
+
+            {isAuthorized && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b0b0f]/80 border border-[#ff6a17]/70 text-[10px] font-mono font-bold text-[#ff6a17]">
+                <ShieldCheck className="w-3 h-3" />
+                <span>{currentUser.role === 'admin' ? 'ADMIN EDIT MODE' : 'CAPTAIN EDIT ACCESS'}</span>
+              </span>
+            )}
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -476,7 +491,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
                 if (found) onSelectTeam(found);
               }}
               aria-label="Switch Team"
-              className="px-3 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-white font-bold text-xs outline-none cursor-pointer"
+              className="px-3 py-1 rounded-full border border-white/25 bg-[#0b0b0f]/65 hover:bg-[#0b0b0f] text-white font-bold text-[11px] outline-none cursor-pointer backdrop-blur-sm"
             >
               {teams.map(t => (
                 <option key={t.id} value={t.id} className="bg-[#0b0b0f] text-white">
@@ -489,16 +504,16 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
               <>
                 <button
                   onClick={() => setShowEditModal(true)}
-                  className="px-3 py-1.5 rounded-lg bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-black text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-black text-[11px] flex items-center gap-1.5 transition-all cursor-pointer"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
+                  <Edit3 className="w-3 h-3" />
                   <span>Edit Team</span>
                 </button>
                 <label
                   htmlFor="team-direct-photo-upload"
-                  className="cursor-pointer px-3 py-1.5 rounded-lg bg-[#ff6a17] hover:bg-white text-[#0b0b0f] font-black text-xs flex items-center gap-1.5 transition-all"
+                  className="cursor-pointer px-3 py-1 rounded-full bg-[#ff6a17] hover:bg-white text-[#0b0b0f] font-black text-[11px] flex items-center gap-1.5 transition-all"
                 >
-                  <Camera className="w-3.5 h-3.5" />
+                  <Camera className="w-3 h-3" />
                   <span>Photo</span>
                   <input
                     id="team-direct-photo-upload"
@@ -515,836 +530,836 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
             ) : (
               <button
                 onClick={() => openAuthModal(team.id)}
-                className="px-3 py-1.5 rounded-lg bg-[#ff6a17] hover:bg-white text-[#0b0b0f] text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-3 py-1 rounded-full bg-[#ff6a17] hover:bg-white text-[#0b0b0f] text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer"
               >
-                <KeyRound className="w-3.5 h-3.5" />
+                <KeyRound className="w-3 h-3" />
                 <span>Captain Login</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Main Hero Split: Poster Club Identity Left + Orange-Backed Sticker Squad Photo Right */}
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 px-5 sm:px-8 py-6 sm:py-8">
-          {/* LEFT COLUMN (6 Cols): Rotated Season Stamp + Giant Condensed Team Name + Crisp Info Chips */}
-          <div className="lg:col-span-6 space-y-5">
-            <div className="relative flex items-center gap-4">
-              {/* Rotated Circular Orange Season Stamp */}
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#ff6a17] text-[#0b0b0f] border-[3px] border-[#0b0b0f] shadow-[4px_4px_0px_#0b0b0f] -rotate-12 flex flex-col items-center justify-center shrink-0 select-none">
-                <span className="text-[8px] font-black uppercase tracking-widest leading-none">EST.</span>
-                <span className="font-stadium text-[26px] sm:text-[32px] leading-none mt-0.5">
-                  {String(team.establishedYear || 2022).slice(-2)}
-                </span>
+        {/* Main Hero Grid: Giant Team Wordmark + Season 05 Stamp + Outlined Chips Left | Orange Polygon Squad Photo Right */}
+        <div className="relative z-10 max-w-[1320px] mx-auto px-5 sm:px-8 pt-3 pb-7 sm:pb-9 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
+          {/* LEFT COLUMN (7 Cols): Straddling Wordmark + Overlapping Circular Season 05 Stamp + Outlined White Chips */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="relative pt-1 pl-6 sm:pl-9">
+              {/* Rotated Circular Orange SEASON 05 Sticker Overlapping Lower-Left of Title */}
+              <div className="absolute left-0 bottom-0 sm:bottom-1 z-20 w-[62px] h-[62px] sm:w-[76px] sm:h-[76px] rounded-full bg-[#ff6a17] text-[#0b0b0f] -rotate-12 shadow-[0_6px_18px_rgba(0,0,0,0.55)] flex flex-col items-center justify-center select-none border-2 border-[#0b0b0f]">
+                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.14em] leading-none">SEASON</span>
+                <span className="font-stadium text-[30px] sm:text-[38px] leading-[0.82] mt-0.5">05</span>
               </div>
 
-              <div className="min-w-0">
-                <h1 className="font-stadium text-white text-[52px] sm:text-[72px] lg:text-[84px] leading-[0.86] drop-shadow-[4px_4px_0px_#0b0b0f]">
-                  {team.name}
-                </h1>
-                {team.slogan && (
-                  <p className="text-xs font-bold text-white/80 mt-1">{team.slogan}</p>
-                )}
-              </div>
+              <h1 className="font-stadium text-[#f4efe6] text-[62px] sm:text-[92px] lg:text-[112px] leading-[0.83] tracking-[-0.015em] drop-shadow-[0_6px_0_rgba(11,11,15,0.65)] break-words">
+                {team.name}
+              </h1>
             </div>
 
-            {/* Crisp High-Contrast Team Profile Chips (Captain, VC, Trophy Cabinet, Home Ground, Squad) */}
-            <div className="flex flex-wrap gap-2 pt-1">
-              <span className="px-3.5 py-2 rounded-full bg-[#0b0b0f] border-2 border-white/85 text-xs sm:text-[13px] font-bold text-white inline-flex items-center gap-1.5">
-                <span className="text-[#ff6a17] uppercase font-black text-[10px] tracking-wider">Captain:</span>
-                <span>{captain?.name || 'TBD'}</span>
+            {/* Single Clean Row of Outlined White Pill Chips Directly on the Black Band */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pl-1 sm:pl-9 pt-1">
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+                CAPTAIN: {captain?.name || 'TBD'}
               </span>
 
-              <span className="px-3.5 py-2 rounded-full bg-[#0b0b0f] border-2 border-white/85 text-xs sm:text-[13px] font-bold text-white inline-flex items-center gap-1.5">
-                <span className="text-[#ff6a17] uppercase font-black text-[10px] tracking-wider">VC:</span>
-                <span>{viceCaptain?.name || 'TBD'}</span>
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+                VC: {viceCaptain?.name || 'TBD'}
               </span>
 
-              <span className="px-3.5 py-2 rounded-full bg-[#0b0b0f] border-2 border-white/85 text-xs sm:text-[13px] font-bold text-white inline-flex items-center gap-1.5">
-                <Trophy className={`w-3.5 h-3.5 ${hasTrophies ? 'text-amber-400' : 'text-[#ff6a17]'}`} />
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight inline-flex items-center gap-1.5">
+                <Trophy className={`w-3.5 h-3.5 shrink-0 ${hasTrophies ? 'text-[#ff6a17]' : 'text-white/75'}`} />
                 <span>{trophySummary}</span>
               </span>
 
-              <span className="px-3.5 py-2 rounded-full bg-[#0b0b0f] border-2 border-white/85 text-xs sm:text-[13px] font-bold text-white inline-flex items-center gap-1.5">
-                <span className="text-[#ff6a17] uppercase font-black text-[10px] tracking-wider">Home Ground:</span>
-                <span>{team.homeGround || 'TBD'}</span>
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+                HOME GROUND: {team.homeGround || 'TBD'}
               </span>
 
-              <span className="px-3.5 py-2 rounded-full bg-[#ff6a17] border-2 border-[#0b0b0f] text-xs sm:text-[13px] font-black text-[#0b0b0f] inline-flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5" />
-                <span>{team.players.length} Players ({verifiedCount} Verified)</span>
+              <span className="px-3.5 py-1 rounded-full bg-[#0b0b0f] border-[1.5px] border-white/85 font-stadium tracking-[0.04em] text-[14px] sm:text-[16px] text-white leading-tight">
+                {team.players.length} PLAYERS
               </span>
-            </div>
 
-            {(team.website || team.instagram) && (
-              <div className="flex items-center gap-3 text-xs pt-1">
-                {team.website && (
-                  <a
-                    href={team.website.startsWith('http') ? team.website : 'https://' + team.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-black uppercase tracking-wider transition-colors"
-                  >
-                    Website ↗
-                  </a>
-                )}
-                {team.instagram && (
-                  <a
-                    href={team.instagram.startsWith('http') ? team.instagram : 'https://instagram.com/' + team.instagram.replace('@', '')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-black uppercase tracking-wider transition-colors"
-                  >
-                    Instagram ↗
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* RIGHT COLUMN (6 Cols): Orange-Backed Sticker Squad Photo with Interactive Drag/Slide/Fit */}
-          <div className="lg:col-span-6 relative">
-            {/* Vibrant Orange Angled Backing Block (Concept B Signature) */}
-            <div className="pointer-events-none absolute -inset-2 rounded-2xl bg-[#ff6a17] rotate-[1.8deg] border-[3px] border-[#0b0b0f] shadow-[6px_6px_0px_#0b0b0f]" />
-
-            <div
-              ref={photoBoxRef}
-              onPointerDown={handlePhotoPointerDown}
-              onPointerMove={handlePhotoPointerMove}
-              onPointerUp={handlePhotoPointerUp}
-              onPointerCancel={handlePhotoPointerUp}
-              onClick={() => {
-                if (isAdjustingPhoto) return;
-                if (isAuthorized) {
-                  document.getElementById('team-direct-photo-upload')?.click();
-                } else {
-                  openAuthModal(team.id);
-                }
-              }}
-              className={`relative rounded-xl min-h-[250px] sm:min-h-[310px] lg:min-h-[340px] overflow-hidden group bg-[#0b0b0f] border-[3px] border-[#0b0b0f] ${
-                isAdjustingPhoto ? 'cursor-grab active:cursor-grabbing touch-none select-none ring-4 ring-[#ff6a17]' : 'cursor-pointer'
-              }`}
-            >
-              <img
-                src={team.teamPhotoUrl || team.bannerUrl || 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80'}
-                alt={team.name}
-                draggable={false}
-                style={{
-                  objectPosition: `${photoPosX}% ${photoPosY}%`,
-                  transform: `scale(${photoZoom})`,
-                  transformOrigin: `${photoPosX}% ${photoPosY}%`,
-                }}
-                className={`absolute inset-0 w-full h-full ${
-                  photoFit === 'contain' ? 'object-contain' : 'object-cover'
-                } ${
-                  isAdjustingPhoto ? 'transition-none' : 'group-hover:scale-[1.02] transition-transform duration-500'
-                }`}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80';
-                }}
-              />
-
-              {isAdjustingPhoto ? (
-                <>
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-[#0b0b0f]/90 border-2 border-[#ff6a17] text-[11px] font-bold text-white flex items-center gap-1.5 whitespace-nowrap shadow-lg"
-                  >
-                    <Move className="w-3.5 h-3.5 text-[#ff6a17]" />
-                    <span>Drag photo or slide below to fit everyone</span>
-                  </div>
-
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    className="absolute bottom-3 left-3 right-3 z-20 p-3 rounded-xl bg-[#0b0b0f]/95 backdrop-blur-md border-2 border-white/20 shadow-2xl space-y-2.5 cursor-default"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-slate-200">
-                      <label className="flex items-center gap-2">
-                        <span className="w-14 shrink-0 font-bold text-slate-300">Left–Right</span>
-                        <input
-                          type="range"
-                          min={0}
-                          max={100}
-                          value={Math.round(photoPosX)}
-                          onChange={(e) => setPhotoPosX(Number(e.target.value))}
-                          className="w-full accent-[#ff6a17] cursor-pointer"
-                        />
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <span className="w-14 shrink-0 font-bold text-slate-300">Up–Down</span>
-                        <input
-                          type="range"
-                          min={0}
-                          max={100}
-                          value={Math.round(photoPosY)}
-                          onChange={(e) => setPhotoPosY(Number(e.target.value))}
-                          className="w-full accent-[#ff6a17] cursor-pointer"
-                        />
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <span className="w-10 shrink-0 font-bold text-slate-300">Zoom</span>
-                        <input
-                          type="range"
-                          min={1}
-                          max={1.6}
-                          step={0.05}
-                          value={photoZoom}
-                          onChange={(e) => setPhotoZoom(Number(e.target.value))}
-                          className="w-full accent-[#ff6a17] cursor-pointer"
-                        />
-                      </label>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/15">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPhotoFit(photoFit === 'cover' ? 'contain' : 'cover');
-                            if (photoFit === 'cover') setPhotoZoom(1);
-                          }}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 border transition-colors cursor-pointer ${
-                            photoFit === 'contain'
-                              ? 'bg-[#ff6a17] text-[#0b0b0f] border-[#ff6a17]'
-                              : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
-                          }`}
-                        >
-                          <Maximize2 className="w-3 h-3" />
-                          <span>{photoFit === 'contain' ? 'Showing Full Pic' : 'Fit Entire Pic'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPhotoPosX(50);
-                            setPhotoPosY(35);
-                            setPhotoZoom(1);
-                            setPhotoFit('cover');
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold flex items-center gap-1 border border-white/20 cursor-pointer"
-                        >
-                          <RotateCcw className="w-3 h-3" />
-                          <span>Reset</span>
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={handleCancelPhotoFrame}
-                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                        >
-                          <X className="w-3 h-3" />
-                          <span>Cancel</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleSavePhotoFrame}
-                          className="px-3 py-1 rounded-lg bg-[#ff6a17] hover:bg-white text-[#0b0b0f] text-[11px] font-black flex items-center gap-1 cursor-pointer"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Save Position</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
-                  {isAuthorized && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsAdjustingPhoto(true);
-                      }}
-                      className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/90 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border-2 border-white/30 text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer"
-                    >
-                      <Move className="w-3.5 h-3.5" />
-                      <span>Move / Fit Pic</span>
-                    </button>
-                  )}
-
-                  <span className="px-3 py-1.5 rounded-full bg-[#0b0b0f]/90 border-2 border-white/30 text-[11px] font-black text-white flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-[#ff6a17]" />
-                    <span>{isAuthorized ? 'Change Photo' : 'Captain Login'}</span>
-                  </span>
-                </div>
+              {team.website && (
+                <a
+                  href={team.website.startsWith('http') ? team.website : 'https://' + team.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-stadium tracking-[0.04em] text-[14px] leading-tight transition-colors"
+                >
+                  WEB ↗
+                </a>
+              )}
+              {team.instagram && (
+                <a
+                  href={team.instagram.startsWith('http') ? team.instagram : 'https://instagram.com/' + team.instagram.replace('@', '')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1 rounded-full bg-white text-[#0b0b0f] hover:bg-[#ff6a17] font-stadium tracking-[0.04em] text-[14px] leading-tight transition-colors"
+                >
+                  IG ↗
+                </a>
               )}
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* PROFILE NAVIGATION TABS (Bold Ink-Bordered Poster Pills) */}
-      <div className="flex items-center gap-2 border-b-2 border-[#0b0b0f] pb-3 overflow-x-auto no-scrollbar">
-        <button
-          onClick={() => setActiveTabKey('squad')}
-          className={'px-4 py-2 rounded-full font-black uppercase tracking-wider text-xs border-2 border-[#0b0b0f] transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
-            activeTabKey === 'squad'
-              ? 'bg-[#0b0b0f] text-[#f4efe6] shadow-[3px_3px_0px_#ff6a17]'
-              : 'bg-white text-[#0b0b0f] hover:bg-[#ff6a17]'
-          )}
-        >
-          <Users className="w-4 h-4" />
-          <span>Squad Roster ({team.players.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTabKey('overview')}
-          className={'px-4 py-2 rounded-full font-black uppercase tracking-wider text-xs border-2 border-[#0b0b0f] transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
-            activeTabKey === 'overview'
-              ? 'bg-[#0b0b0f] text-[#f4efe6] shadow-[3px_3px_0px_#ff6a17]'
-              : 'bg-white text-[#0b0b0f] hover:bg-[#ff6a17]'
-          )}
-        >
-          <Info className="w-4 h-4" />
-          <span>Team Overview &amp; Captain</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTabKey('matches')}
-          className={'px-4 py-2 rounded-full font-black uppercase tracking-wider text-xs border-2 border-[#0b0b0f] transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
-            activeTabKey === 'matches'
-              ? 'bg-[#0b0b0f] text-[#f4efe6] shadow-[3px_3px_0px_#ff6a17]'
-              : 'bg-white text-[#0b0b0f] hover:bg-[#ff6a17]'
-          )}
-        >
-          <Calendar className="w-4 h-4" />
-          <span>Schedule &amp; Results ({teamMatches.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTabKey('media')}
-          className={'px-4 py-2 rounded-full font-black uppercase tracking-wider text-xs border-2 border-[#0b0b0f] transition-all flex items-center gap-2 shrink-0 cursor-pointer ' + (
-            activeTabKey === 'media'
-              ? 'bg-[#0b0b0f] text-[#f4efe6] shadow-[3px_3px_0px_#ff6a17]'
-              : 'bg-white text-[#0b0b0f] hover:bg-[#ff6a17]'
-          )}
-        >
-          <Camera className="w-4 h-4" />
-          <span>Team Photos &amp; Colors</span>
-        </button>
-      </div>
-
-      {/* TAB 1: SQUAD ROSTER (BRIGHT HOLOGRAPHIC COLLECTIBLE TRADING CARDS) */}
-      {activeTabKey === 'squad' && (
-        <div className="space-y-6">
-          
-          {/* Carousel / Filter Toolbar (Poster Style) */}
-          <div className="poster-card bg-white p-4 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="font-stadium text-[32px] sm:text-[38px] text-[#0b0b0f] flex items-center gap-2.5 leading-none">
-                  <span>Squad Roster</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#ff6a17] text-[#0b0b0f] border-2 border-[#0b0b0f] text-xs font-mono font-black">
-                    {filteredPlayers.length}
-                  </span>
-                </h2>
-                <p className="text-xs font-semibold text-[#575252] mt-1">
-                  Scroll horizontally or click Prev / Next · Tap any holographic card for full stats &amp; photo positioning
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {squadLayout === 'carousel' && (
-                  <div className="flex items-center gap-1.5 mr-1">
-                    <button
-                      type="button"
-                      onClick={() => scrollCarousel('prev')}
-                      aria-label="Previous Players"
-                      className="w-9 h-9 rounded-full border-2 border-[#0b0b0f] bg-white hover:bg-[#0b0b0f] hover:text-white text-[#0b0b0f] flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollCarousel('next')}
-                      aria-label="Next Players"
-                      className="w-9 h-9 rounded-full border-2 border-[#0b0b0f] bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-
-                <div className="flex items-center bg-[#f4efe6] p-0.5 rounded-xl border-2 border-[#0b0b0f]">
-                  <button
-                    type="button"
-                    onClick={() => setSquadLayout('carousel')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer transition-all ${
-                      squadLayout === 'carousel' ? 'bg-[#0b0b0f] text-white' : 'text-[#575252]'
-                    }`}
-                  >
-                    <GalleryHorizontalEnd className="w-3.5 h-3.5" />
-                    <span>Slider</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSquadLayout('grid')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer transition-all ${
-                      squadLayout === 'grid' ? 'bg-[#0b0b0f] text-white' : 'text-[#575252]'
-                    }`}
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                    <span>Grid</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-[#0b0b0f]/10">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#575252] absolute left-3.5 top-2.5" />
-                <input
-                  type="text"
-                  placeholder="Search player by name, jersey #, or tournament ID..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border-2 border-[#0b0b0f] bg-[#f4efe6]/50 focus:bg-white text-[#0b0b0f] placeholder-[#736e6e] outline-none font-bold text-xs transition-colors"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <select
-                  value={roleFilter}
-                  onChange={e => setRoleFilter(e.target.value)}
-                  className="border-2 border-[#0b0b0f] bg-[#f4efe6] rounded-xl px-3 py-2 text-[#0b0b0f] font-bold outline-none cursor-pointer"
-                >
-                  <option value="all">All Roles ({team.players.length})</option>
-                  <option value="pure_batter">Pure Batters</option>
-                  <option value="wk_batter">Wicketkeeper Batters</option>
-                  <option value="pace_allrounder">Pace All-rounders</option>
-                  <option value="spin_allrounder">Spin All-rounders</option>
-                  <option value="fast_bowler">Fast Bowlers</option>
-                  <option value="spin_bowler">Spin Bowlers</option>
-                </select>
-
-                <select
-                  value={authFilter}
-                  onChange={e => setAuthFilter(e.target.value as any)}
-                  className="border-2 border-[#0b0b0f] bg-[#f4efe6] rounded-xl px-3 py-2 text-[#0b0b0f] font-bold outline-none cursor-pointer"
-                >
-                  <option value="all">All Verification Status</option>
-                  <option value="verified">Verified Real Players</option>
-                  <option value="pending">Pending Authentication</option>
-                </select>
-
-                {isAuthorized ? (
-                  <button
-                    onClick={() => {
-                      setEditingPlayer(null);
-                      setPlayerName('');
-                      setShowAddPlayer(true);
-                    }}
-                    className="px-3.5 py-2 rounded-xl bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Player</span>
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => openAuthModal(team.id)}
-                    className="px-3.5 py-2 rounded-xl bg-[#0b0b0f] hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border-2 border-[#0b0b0f] font-black text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Captain Auth</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Horizontal Scrollable Holographic Collectible Trading-Card Deck */}
-          <div className="relative">
+          {/* RIGHT COLUMN (5 Cols): Bold Orange Polygon-Framed Squad Photo Breaking Across Blue/Black Split */}
+          <div className="lg:col-span-5 relative">
+            {/* Vibrant Signal Orange Polygon Backing Frame (Concept B Signature) */}
             <div
-              ref={carouselRef}
-              className={
-                squadLayout === 'carousel'
-                  ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 pt-1 px-0.5'
-                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5'
-              }
+              className={`relative p-[9px] sm:p-[11px] bg-[#ff6a17] shadow-[0_18px_40px_rgba(0,0,0,0.55)] transition-all ${
+                isAdjustingPhoto ? 'rounded-2xl' : 'poster-squad-frame'
+              }`}
             >
-              {[...filteredPlayers]
-                .sort((a, b) => {
-                  if (a.isCaptain && !b.isCaptain) return -1;
-                  if (!a.isCaptain && b.isCaptain) return 1;
-                  return ((b.mvpPoints || 0) - (a.mvpPoints || 0)) || ((b.runsScored || 0) - (a.runsScored || 0));
-                })
-                .map((player) => {
-                  const isBowler = player.role === 'fast_bowler' || player.role === 'spin_bowler';
-                  const paddedJersey = String(player.jerseyNumber ?? 0).padStart(2, '0');
-                  return (
-                <div
-                  key={player.id}
-                  className={
-                    squadLayout === 'carousel'
-                      ? 'w-[285px] sm:w-[305px] shrink-0 snap-start'
-                      : 'w-full'
+              <div
+                ref={photoBoxRef}
+                onPointerDown={handlePhotoPointerDown}
+                onPointerMove={handlePhotoPointerMove}
+                onPointerUp={handlePhotoPointerUp}
+                onPointerCancel={handlePhotoPointerUp}
+                onClick={() => {
+                  if (isAdjustingPhoto) return;
+                  if (isAuthorized) {
+                    document.getElementById('team-direct-photo-upload')?.click();
+                  } else {
+                    openAuthModal(team.id);
                   }
-                >
-                  <HoloTiltCard
-                    isSpecial={player.isCaptain}
-                    className="h-full cursor-pointer group"
-                    onClick={() => setEnlargedPlayer(player)}
-                  >
-                    {/* Concept B Bright Holographic Collectible Trading Card */}
+                }}
+                className={`relative min-h-[235px] sm:min-h-[275px] lg:min-h-[290px] overflow-hidden group bg-[#0b0b0f] ${
+                  isAdjustingPhoto
+                    ? 'rounded-xl cursor-grab active:cursor-grabbing touch-none select-none ring-2 ring-white'
+                    : 'poster-squad-cut cursor-pointer'
+                }`}
+              >
+                <img
+                  src={team.teamPhotoUrl || team.bannerUrl || 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80'}
+                  alt={team.name}
+                  draggable={false}
+                  style={{
+                    objectPosition: `${photoPosX}% ${photoPosY}%`,
+                    transform: `scale(${photoZoom})`,
+                    transformOrigin: `${photoPosX}% ${photoPosY}%`,
+                  }}
+                  className={`absolute inset-0 w-full h-full ${
+                    photoFit === 'contain' ? 'object-contain' : 'object-cover'
+                  } ${
+                    isAdjustingPhoto ? 'transition-none' : 'group-hover:scale-[1.03] transition-transform duration-500'
+                  }`}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80';
+                  }}
+                />
+
+                {isAdjustingPhoto ? (
+                  <>
                     <div
-                      className={`h-full poster-holo-card ${
-                        player.isCaptain ? 'poster-holo-card-captain' : ''
-                      }`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-[#0b0b0f]/90 border border-[#ff6a17] text-[11px] font-bold text-white flex items-center gap-1.5 whitespace-nowrap shadow-lg"
                     >
-                      <div className="bg-white text-[#0b0b0f] rounded-[12px] overflow-hidden flex flex-col justify-between h-full border-2 border-[#0b0b0f]">
-                        {/* Upper Bright Trading-Card Stage: Giant Jersey # Left + Portrait Right */}
-                        <div className="relative h-52 bg-gradient-to-br from-[#faf8f5] via-white to-[#eef2ff] poster-halftone overflow-hidden">
-                          {/* Top Role / Captain Badges */}
-                          <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1">
-                            <div className="flex items-center gap-1">
-                              {player.isCaptain && (
-                                <span className="px-2 py-0.5 rounded bg-[#ff6a17] text-[#0b0b0f] border border-[#0b0b0f] text-[9px] font-black uppercase">
-                                  Captain
-                                </span>
-                              )}
-                              {player.isViceCaptain && !player.isCaptain && (
-                                <span className="px-2 py-0.5 rounded bg-[#1d5bff] text-white border border-[#0b0b0f] text-[9px] font-black uppercase">
-                                  VC
-                                </span>
-                              )}
-                              {player.isWicketKeeper && (
-                                <span className="px-2 py-0.5 rounded bg-[#7c2ae8] text-white border border-[#0b0b0f] text-[9px] font-black uppercase">
-                                  WK
-                                </span>
-                              )}
-                              <span className="px-2 py-0.5 rounded bg-[#0b0b0f] text-white text-[9px] font-mono font-bold uppercase">
-                                {getRoleShortLabel(player.role)}
-                              </span>
-                            </div>
+                      <Move className="w-3.5 h-3.5 text-[#ff6a17]" />
+                      <span>Drag photo or slide below to fit everyone</span>
+                    </div>
 
-                            {player.isAuthenticated && (
-                              <span
-                                className="w-5 h-5 rounded-full bg-emerald-500 text-white border border-[#0b0b0f] flex items-center justify-center text-[10px] font-black"
-                                title="Verified Player"
-                              >
-                                ✓
-                              </span>
-                            )}
-                          </div>
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className="absolute bottom-2.5 left-2.5 right-2.5 z-20 p-2.5 rounded-xl bg-[#0b0b0f]/95 backdrop-blur-md border border-white/20 shadow-2xl space-y-2 cursor-default"
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-slate-200">
+                        <label className="flex items-center gap-1.5">
+                          <span className="w-12 shrink-0 font-bold text-slate-300">X Pos</span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={Math.round(photoPosX)}
+                            onChange={(e) => setPhotoPosX(Number(e.target.value))}
+                            className="w-full accent-[#ff6a17] cursor-pointer"
+                          />
+                        </label>
+                        <label className="flex items-center gap-1.5">
+                          <span className="w-12 shrink-0 font-bold text-slate-300">Y Pos</span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={Math.round(photoPosY)}
+                            onChange={(e) => setPhotoPosY(Number(e.target.value))}
+                            className="w-full accent-[#ff6a17] cursor-pointer"
+                          />
+                        </label>
+                        <label className="flex items-center gap-1.5">
+                          <span className="w-10 shrink-0 font-bold text-slate-300">Zoom</span>
+                          <input
+                            type="range"
+                            min={1}
+                            max={1.6}
+                            step={0.05}
+                            value={photoZoom}
+                            onChange={(e) => setPhotoZoom(Number(e.target.value))}
+                            className="w-full accent-[#ff6a17] cursor-pointer"
+                          />
+                        </label>
+                      </div>
 
-                          {/* Giant Bold Jersey Number Left */}
-                          <div className="absolute left-3 bottom-2 z-10 select-none">
-                            <div className="font-stadium text-[84px] leading-[0.82] text-[#0b0b0f] tracking-tighter">
-                              {paddedJersey}
-                            </div>
-                          </div>
-
-                          {/* Framed Player Portrait Right */}
-                          <div className="absolute right-0 bottom-0 top-6 w-[62%] overflow-hidden">
-                            <img
-                              src={player.photoUrl || player.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&h=600&q=80'}
-                              alt={player.name}
-                              style={{
-                                objectPosition: `${player.photoPosX ?? 50}% ${player.photoPosY ?? 20}%`,
-                                transform: `scale(${player.photoZoom ?? 1})`,
-                                transformOrigin: `${player.photoPosX ?? 50}% ${player.photoPosY ?? 20}%`,
-                              }}
-                              className="w-full h-full object-cover rounded-tl-2xl border-t-2 border-l-2 border-[#0b0b0f] shadow-md transition-transform duration-500"
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&h=600&q=80';
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Bold Ink Black Nameplate Banner */}
-                        <div className="bg-[#0b0b0f] text-white px-3.5 py-2.5 border-t-2 border-[#0b0b0f]">
-                          <h3 className="font-stadium text-[25px] leading-none tracking-wide truncate text-white group-hover:text-[#ff6a17] transition-colors">
-                            {player.name}
-                          </h3>
-                        </div>
-
-                        {/* Crisp 3-Column Trading-Card Stat Strip */}
-                        <div className="grid grid-cols-3 divide-x-2 divide-white/15 bg-[#0b0b0f] text-white text-center py-2.5 border-t border-white/15">
-                          <div className="px-1">
-                            <div className="font-stadium text-[26px] leading-none">{player.matchesPlayed ?? 0}</div>
-                            <div className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">MAT</div>
-                          </div>
-                          <div className="px-1">
-                            <div className="font-stadium text-[26px] text-[#ff6a17] leading-none">
-                              {isBowler ? (player.wicketsTaken || 0) : (player.runsScored || 0)}
-                            </div>
-                            <div className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">
-                              {isBowler ? 'WKTS' : 'RUNS'}
-                            </div>
-                          </div>
-                          <div className="px-1">
-                            <div className="font-stadium text-[26px] text-[#f4efe6] leading-none">
-                              {isBowler ? (player.economy ? player.economy.toFixed(1) : '0.0') : Math.round(player.strikeRate || 0)}
-                            </div>
-                            <div className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">
-                              {isBowler ? 'ECON' : 'SR'}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Compact Secondary Stats + Footer Actions */}
-                        <div
-                          className="px-3.5 py-2.5 bg-[#f4efe6] border-t-2 border-[#0b0b0f] flex items-center justify-between gap-2 text-xs"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/15">
+                        <div className="flex items-center gap-1.5">
                           <button
-                            onClick={() => setEnlargedPlayer(player)}
-                            className="text-[11px] font-black uppercase tracking-wider text-[#0b0b0f] hover:text-[#ff6a17] transition-colors cursor-pointer"
+                            type="button"
+                            onClick={() => {
+                              setPhotoFit(photoFit === 'cover' ? 'contain' : 'cover');
+                              if (photoFit === 'cover') setPhotoZoom(1);
+                            }}
+                            className={`px-2 py-1 rounded-lg text-[10px] font-black flex items-center gap-1 border transition-colors cursor-pointer ${
+                              photoFit === 'contain'
+                                ? 'bg-[#ff6a17] text-[#0b0b0f] border-[#ff6a17]'
+                                : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+                            }`}
                           >
-                            Card · HS {player.highestScore || 0}
+                            <Maximize2 className="w-3 h-3" />
+                            <span>{photoFit === 'contain' ? 'Full Pic' : 'Fit Entire Pic'}</span>
                           </button>
 
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => setSelectedCertPlayer(player)}
-                              className="px-2 py-0.5 rounded bg-white hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white text-[10px] font-black border border-[#0b0b0f] transition-colors cursor-pointer"
-                              title="View Official Player ID"
-                            >
-                              ID
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPhotoPosX(50);
+                              setPhotoPosY(35);
+                              setPhotoZoom(1);
+                              setPhotoFit('cover');
+                            }}
+                            className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-bold flex items-center gap-1 border border-white/20 cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Reset</span>
+                          </button>
+                        </div>
 
-                            {isAuthorized && (
-                              <>
-                                <label
-                                  htmlFor={'direct-photo-' + player.id}
-                                  className="cursor-pointer p-1 rounded bg-white hover:bg-[#ff6a17] text-[#0b0b0f] border border-[#0b0b0f] transition-all"
-                                  title="Upload or change player photo"
-                                >
-                                  <Camera className="w-3 h-3" />
-                                  <input
-                                    id={'direct-photo-' + player.id}
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                      const file = e.target.files && e.target.files[0];
-                                      if (file) handleDirectPlayerPhoto(player, file);
-                                    }}
-                                  />
-                                </label>
-
-                                <button
-                                  onClick={() => setEnlargedPlayer(player)}
-                                  className="p-1 rounded bg-white hover:bg-[#1d5bff] text-[#0b0b0f] hover:text-white border border-[#0b0b0f] transition-all cursor-pointer"
-                                  title="Edit & Position Player Photo"
-                                >
-                                  <Edit3 className="w-3 h-3" />
-                                </button>
-
-                                <button
-                                  onClick={() => {
-                                    if (window.confirm(`Are you sure you want to remove ${player.name} from ${team.name}?`)) {
-                                      deletePlayer(team.id, player.id);
-                                    }
-                                  }}
-                                  className="p-1 rounded bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-700 transition-all cursor-pointer"
-                                  title="Delete Player from Squad"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </>
-                            )}
-                          </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={handleCancelPhotoFrame}
+                            className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                            <span>Cancel</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleSavePhotoFrame}
+                            className="px-2.5 py-1 rounded-lg bg-[#ff6a17] hover:bg-white text-[#0b0b0f] text-[10px] font-black flex items-center gap-1 cursor-pointer"
+                          >
+                            <Check className="w-3 h-3" />
+                            <span>Save</span>
+                          </button>
                         </div>
                       </div>
                     </div>
-                  </HoloTiltCard>
-                </div>
-                  );
-                })}
+                  </>
+                ) : (
+                  <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 opacity-85 group-hover:opacity-100 transition-opacity">
+                    {isAuthorized && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsAdjustingPhoto(true);
+                        }}
+                        className="px-2.5 py-1 rounded-full bg-[#0b0b0f]/90 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border border-white/30 text-[10px] font-black flex items-center gap-1 transition-all cursor-pointer"
+                      >
+                        <Move className="w-3 h-3" />
+                        <span>Move / Fit</span>
+                      </button>
+                    )}
+
+                    <span className="px-2.5 py-1 rounded-full bg-[#0b0b0f]/90 border border-white/30 text-[10px] font-black text-white flex items-center gap-1">
+                      <Camera className="w-3 h-3 text-[#ff6a17]" />
+                      <span>{isAuthorized ? 'Change' : 'Captain'}</span>
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* CLUB REELS & VIDEOS SOCIAL FEED (Bold Color-Blocked Poster Frames) */}
-          <div className="poster-card bg-white p-5 sm:p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#0b0b0f]/15 pb-4">
-              <div>
-                <span className="inline-block px-2.5 py-0.5 rounded bg-[#ff6a17] text-[#0b0b0f] border border-[#0b0b0f] text-[10px] font-black uppercase tracking-widest">
-                  Match Highlights &amp; Clips
-                </span>
-                <h3 className="font-stadium text-[32px] sm:text-[40px] text-[#0b0b0f] flex items-center gap-2 mt-1 leading-none">
-                  <Video className="w-6 h-6 text-[#1d5bff]" />
-                  <span>Reels &amp; Videos</span>
-                </h3>
-                <p className="text-xs font-semibold text-[#575252] mt-1">
-                  Watch YouTube match highlights and Instagram reels shared by {team.name}.
-                </p>
-              </div>
+      {/* WARM CREAM POSTER BODY BELOW HERO */}
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-6 pb-14 space-y-8">
+        {/* Sleek Low-Profile Profile Sub-Navigation */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button
+              onClick={() => setActiveTabKey('squad')}
+              className={'px-3.5 py-1.5 rounded-full font-black uppercase tracking-wider text-[11px] border-2 border-[#0b0b0f] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ' + (
+                activeTabKey === 'squad'
+                  ? 'bg-[#0b0b0f] text-[#f4efe6]'
+                  : 'bg-white/80 text-[#0b0b0f] hover:bg-[#ff6a17]'
+              )}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Squad Roster ({team.players.length})</span>
+            </button>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {team.instagram && (
-                  <a
-                    href={team.instagram.startsWith('http') ? team.instagram : 'https://instagram.com/' + team.instagram.replace('@', '')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-full bg-[#ff2e88] hover:bg-[#0b0b0f] text-white border-2 border-[#0b0b0f] text-xs font-black uppercase inline-flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Instagram</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-                {team.facebook && (
-                  <a
-                    href={team.facebook.startsWith('http') ? team.facebook : 'https://facebook.com/' + team.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-full bg-[#1d5bff] hover:bg-[#0b0b0f] text-white border-2 border-[#0b0b0f] text-xs font-black uppercase inline-flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Facebook</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-                {!isAuthorized && (
-                  <button
-                    type="button"
-                    onClick={() => openAuthModal(team.id)}
-                    className="px-3.5 py-1.5 rounded-full bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] text-xs font-black uppercase inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Captain Login to Post</span>
-                  </button>
-                )}
-              </div>
-            </div>
+            <button
+              onClick={() => setActiveTabKey('overview')}
+              className={'px-3.5 py-1.5 rounded-full font-black uppercase tracking-wider text-[11px] border-2 border-[#0b0b0f] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ' + (
+                activeTabKey === 'overview'
+                  ? 'bg-[#0b0b0f] text-[#f4efe6]'
+                  : 'bg-white/80 text-[#0b0b0f] hover:bg-[#ff6a17]'
+              )}
+            >
+              <Info className="w-3.5 h-3.5" />
+              <span>Overview &amp; Captain</span>
+            </button>
 
-            {isAuthorized && (
-              <form onSubmit={handleAddTeamSocialPost} className="p-3.5 rounded-xl bg-[#f4efe6] border-2 border-[#0b0b0f] space-y-2.5">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                  <input
-                    type="url"
-                    required
-                    value={socialPostUrl}
-                    onChange={(e) => { setSocialPostUrl(e.target.value); setSocialPostError(''); }}
-                    placeholder="Paste YouTube video/Shorts or Instagram post/Reel URL..."
-                    className="sm:col-span-6 px-3 py-2 rounded-lg bg-white border-2 border-[#0b0b0f] text-xs text-[#0b0b0f] font-semibold placeholder-[#736e6e] outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={socialPostTitle}
-                    onChange={(e) => setSocialPostTitle(e.target.value)}
-                    placeholder="Caption or match title (optional)"
-                    className="sm:col-span-4 px-3 py-2 rounded-lg bg-white border-2 border-[#0b0b0f] text-xs text-[#0b0b0f] font-semibold placeholder-[#736e6e] outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="sm:col-span-2 px-3 py-2 rounded-lg bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] text-xs font-black uppercase flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Video</span>
-                  </button>
+            <button
+              onClick={() => setActiveTabKey('matches')}
+              className={'px-3.5 py-1.5 rounded-full font-black uppercase tracking-wider text-[11px] border-2 border-[#0b0b0f] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ' + (
+                activeTabKey === 'matches'
+                  ? 'bg-[#0b0b0f] text-[#f4efe6]'
+                  : 'bg-white/80 text-[#0b0b0f] hover:bg-[#ff6a17]'
+              )}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Fixtures ({teamMatches.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTabKey('media')}
+              className={'px-3.5 py-1.5 rounded-full font-black uppercase tracking-wider text-[11px] border-2 border-[#0b0b0f] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ' + (
+                activeTabKey === 'media'
+                  ? 'bg-[#0b0b0f] text-[#f4efe6]'
+                  : 'bg-white/80 text-[#0b0b0f] hover:bg-[#ff6a17]'
+              )}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Photos &amp; Kit</span>
+            </button>
+          </div>
+
+          <span className="text-[11px] font-mono font-bold text-[#575252] hidden sm:inline">
+            {verifiedCount}/{team.players.length} Verified · Tap any trading card for full stats &amp; photo fit
+          </span>
+        </div>
+
+        {/* TAB 1: SQUAD ROSTER + REELS & VIDEOS (Directly on Warm Cream — Exact Mockup Layout) */}
+        {activeTabKey === 'squad' && (
+          <div className="space-y-10">
+            {/* SQUAD ROSTER SECTION — Direct on Cream (No Heavy Box Wrapper) */}
+            <section className="space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                <div className="flex items-baseline gap-3">
+                  <h2 className="font-stadium text-[38px] sm:text-[44px] leading-[0.88] text-[#0b0b0f] tracking-tight">
+                    SQUAD ROSTER
+                  </h2>
+                  <span className="text-xs font-mono font-bold text-[#575252]">
+                    {filteredPlayers.length} PLAYERS
+                  </span>
                 </div>
-                {socialPostError && (
-                  <p className="text-[11px] text-rose-600 font-bold">{socialPostError}</p>
-                )}
-              </form>
-            )}
 
-            {team.socialFeed && team.socialFeed.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {team.socialFeed.map((post, idx) => {
-                  const yt = parseYouTubeUrl(post.url);
-                  const ig = parseInstagramUrl(post.url);
-                  const frameColors = ['#1d5bff', '#ff6a17', '#7c2ae8', '#ff2e88'];
-                  const frameBg = frameColors[idx % frameColors.length];
-                  return (
-                    <div
-                      key={post.id}
-                      className="rounded-xl p-1.5 border-[2.5px] border-[#0b0b0f] shadow-[4px_4px_0px_#0b0b0f] flex flex-col justify-between"
-                      style={{ backgroundColor: frameBg }}
+                {/* Sleek Inline Controls Directly on Cream */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-[#575252] absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      placeholder="Search player or #..."
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      className="w-44 sm:w-52 pl-8 pr-3 py-1.5 rounded-full border-2 border-[#0b0b0f]/20 focus:border-[#0b0b0f] bg-white text-[#0b0b0f] placeholder-[#736e6e] outline-none font-bold text-xs transition-colors"
+                    />
+                  </div>
+
+                  <select
+                    value={roleFilter}
+                    onChange={e => setRoleFilter(e.target.value)}
+                    className="border-2 border-[#0b0b0f]/20 hover:border-[#0b0b0f] bg-white rounded-full px-3 py-1.5 text-[#0b0b0f] font-bold text-xs outline-none cursor-pointer"
+                  >
+                    <option value="all">All Roles</option>
+                    <option value="pure_batter">Batters</option>
+                    <option value="wk_batter">WK Batters</option>
+                    <option value="pace_allrounder">Pace All-rounders</option>
+                    <option value="spin_allrounder">Spin All-rounders</option>
+                    <option value="fast_bowler">Fast Bowlers</option>
+                    <option value="spin_bowler">Spin Bowlers</option>
+                  </select>
+
+                  <select
+                    value={authFilter}
+                    onChange={e => setAuthFilter(e.target.value as any)}
+                    className="border-2 border-[#0b0b0f]/20 hover:border-[#0b0b0f] bg-white rounded-full px-3 py-1.5 text-[#0b0b0f] font-bold text-xs outline-none cursor-pointer hidden sm:block"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="verified">Verified</option>
+                    <option value="pending">Pending</option>
+                  </select>
+
+                  {squadLayout === 'carousel' && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => scrollCarousel('prev')}
+                        aria-label="Previous Players"
+                        className="w-8 h-8 rounded-full border-2 border-[#0b0b0f] bg-white hover:bg-[#0b0b0f] hover:text-white text-[#0b0b0f] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollCarousel('next')}
+                        aria-label="Next Players"
+                        className="w-8 h-8 rounded-full border-2 border-[#0b0b0f] bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex items-center bg-white p-0.5 rounded-full border-2 border-[#0b0b0f]">
+                    <button
+                      type="button"
+                      onClick={() => setSquadLayout('carousel')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 cursor-pointer transition-all ${
+                        squadLayout === 'carousel' ? 'bg-[#0b0b0f] text-white' : 'text-[#575252]'
+                      }`}
                     >
-                      <div className="rounded-lg overflow-hidden bg-[#0b0b0f] flex-1 flex flex-col justify-between">
-                        {yt ? (
-                          <div className="relative aspect-video bg-black">
-                            <iframe
-                              src={yt.embedUrl}
-                              title={post.title || 'YouTube Highlight'}
-                              className="w-full h-full"
-                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                              allowFullScreen
-                              loading="lazy"
-                            />
-                          </div>
-                        ) : ig ? (
-                          <div className="relative h-[380px] bg-white overflow-hidden">
-                            <iframe
-                              src={ig.embedUrl}
-                              title={post.title || 'Instagram Post'}
-                              className="w-full h-full border-0"
-                              scrolling="no"
-                              loading="lazy"
-                            />
-                          </div>
-                        ) : (
-                          <a
-                            href={post.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="h-44 flex flex-col items-center justify-center gap-2 bg-white/5 hover:bg-white/10 transition-colors p-4 text-center"
+                      <GalleryHorizontalEnd className="w-3 h-3" />
+                      <span>Slider</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSquadLayout('grid')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 cursor-pointer transition-all ${
+                        squadLayout === 'grid' ? 'bg-[#0b0b0f] text-white' : 'text-[#575252]'
+                      }`}
+                    >
+                      <LayoutGrid className="w-3 h-3" />
+                      <span>Grid</span>
+                    </button>
+                  </div>
+
+                  {isAuthorized && (
+                    <button
+                      onClick={() => {
+                        setEditingPlayer(null);
+                        setPlayerName('');
+                        setShowAddPlayer(true);
+                      }}
+                      className="px-3.5 py-1.5 rounded-full bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] font-black text-[11px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Compact 4-Across Holographic Collectible Trading-Card Deck */}
+              <div className="relative">
+                <div
+                  ref={carouselRef}
+                  className={
+                    squadLayout === 'carousel'
+                      ? 'flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pt-1 px-0.5'
+                      : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'
+                  }
+                >
+                  {[...filteredPlayers]
+                    .sort((a, b) => {
+                      if (a.isCaptain && !b.isCaptain) return -1;
+                      if (!a.isCaptain && b.isCaptain) return 1;
+                      return ((b.mvpPoints || 0) - (a.mvpPoints || 0)) || ((b.runsScored || 0) - (a.runsScored || 0));
+                    })
+                    .map((player) => {
+                      const isBowler = player.role === 'fast_bowler' || player.role === 'spin_bowler';
+                      const paddedJersey = String(player.jerseyNumber ?? 0).padStart(2, '0');
+                      return (
+                        <div
+                          key={player.id}
+                          className={
+                            squadLayout === 'carousel'
+                              ? 'w-[260px] sm:w-[292px] shrink-0 snap-start'
+                              : 'w-full'
+                          }
+                        >
+                          <HoloTiltCard
+                            isSpecial={player.isCaptain}
+                            className="h-full cursor-pointer group"
+                            onClick={() => setEnlargedPlayer(player)}
                           >
-                            <ExternalLink className="w-6 h-6 text-[#ff6a17]" />
-                            <span className="text-xs font-bold text-white">Open Post</span>
-                          </a>
-                        )}
+                            {/* Exact Concept B Bright Holographic Trading Card */}
+                            <div
+                              className={`h-full poster-holo-card ${
+                                player.isCaptain ? 'poster-holo-card-captain' : ''
+                              }`}
+                            >
+                              <div className="bg-white text-[#0b0b0f] rounded-[10px] overflow-hidden flex flex-col justify-between h-full border border-[#0b0b0f]/20">
+                                {/* Upper Crisp White Stage: Giant Jersey # Left + Framed Portrait Right */}
+                                <div className="relative h-36 sm:h-40 bg-gradient-to-br from-[#ffffff] via-[#fafafa] to-[#eef2ff] overflow-hidden">
+                                  {/* Minimal Top-Left Captain / VC / WK Micro-Tag */}
+                                  {(player.isCaptain || player.isViceCaptain || player.isWicketKeeper) && (
+                                    <div className="absolute top-2 left-2 z-20 flex items-center gap-1">
+                                      {player.isCaptain && (
+                                        <span className="px-1.5 py-0.5 rounded bg-[#ff6a17] text-[#0b0b0f] text-[9px] font-black uppercase leading-none">
+                                          C
+                                        </span>
+                                      )}
+                                      {player.isViceCaptain && !player.isCaptain && (
+                                        <span className="px-1.5 py-0.5 rounded bg-[#1d5bff] text-white text-[9px] font-black uppercase leading-none">
+                                          VC
+                                        </span>
+                                      )}
+                                      {player.isWicketKeeper && (
+                                        <span className="px-1.5 py-0.5 rounded bg-[#7c2ae8] text-white text-[9px] font-black uppercase leading-none">
+                                          WK
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
 
-                        <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-[#0b0b0f] text-white">
-                          <div className="min-w-0">
-                            <div className="text-[10px] font-black uppercase tracking-wider text-[#ff6a17]">
-                              {post.platform === 'youtube' ? 'YouTube' : 'Instagram'}
-                              {post.addedAt ? ` · ${post.addedAt}` : ''}
+                                  {/* Giant Condensed Black Jersey Number Left */}
+                                  <div className="absolute left-3 bottom-1.5 z-10 select-none">
+                                    <div className="font-stadium text-[82px] sm:text-[90px] leading-[0.8] text-[#0b0b0f] tracking-tighter">
+                                      {paddedJersey}
+                                    </div>
+                                  </div>
+
+                                  {/* Player Portrait Right */}
+                                  <div className="absolute right-0 bottom-0 top-0 w-[56%] overflow-hidden">
+                                    <img
+                                      src={player.photoUrl || player.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&h=600&q=80'}
+                                      alt={player.name}
+                                      style={{
+                                        objectPosition: `${player.photoPosX ?? 50}% ${player.photoPosY ?? 20}%`,
+                                        transform: `scale(${player.photoZoom ?? 1})`,
+                                        transformOrigin: `${player.photoPosX ?? 50}% ${player.photoPosY ?? 20}%`,
+                                      }}
+                                      className="w-full h-full object-cover transition-transform duration-500"
+                                      onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&h=600&q=80';
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Solid Jet-Black Nameplate Bar */}
+                                <div className="bg-[#0b0b0f] text-white px-3 py-1.5 flex items-center justify-between gap-2">
+                                  <h3 className="font-stadium text-[22px] sm:text-[24px] leading-none tracking-wide truncate text-white group-hover:text-[#ff6a17] transition-colors">
+                                    {player.name}
+                                  </h3>
+                                  <span className="text-[9px] font-mono font-bold uppercase text-white/55 shrink-0">
+                                    {getRoleShortLabel(player.role)}
+                                  </span>
+                                </div>
+
+                                {/* Crisp 3-Column Black Trading-Card Stat Bar */}
+                                <div className="grid grid-cols-3 divide-x divide-white/25 bg-[#0b0b0f] text-white text-center py-2 border-t border-white/20">
+                                  <div className="px-1">
+                                    <div className="font-stadium text-[24px] leading-none">{player.matchesPlayed ?? 0}</div>
+                                    <div className="text-[8px] font-bold uppercase tracking-widest text-white/60 mt-0.5">MAT</div>
+                                  </div>
+                                  <div className="px-1">
+                                    <div className="font-stadium text-[24px] leading-none text-white">
+                                      {isBowler ? (player.wicketsTaken || 0) : (player.runsScored || 0)}
+                                    </div>
+                                    <div className="text-[8px] font-bold uppercase tracking-widest text-white/60 mt-0.5">
+                                      {isBowler ? 'WKTS' : 'RUNS'}
+                                    </div>
+                                  </div>
+                                  <div className="px-1">
+                                    <div className="font-stadium text-[24px] leading-none text-white">
+                                      {isBowler ? (player.economy ? player.economy.toFixed(1) : '0.0') : Math.round(player.strikeRate || 0)}
+                                    </div>
+                                    <div className="text-[8px] font-bold uppercase tracking-widest text-white/60 mt-0.5">
+                                      {isBowler ? 'ECON' : 'SR'}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Ultra-Slim Action Strip (ID + Captain Edit/Photo/Delete) */}
+                                <div
+                                  className="px-2.5 py-1.5 bg-[#14141a] border-t border-white/10 flex items-center justify-between gap-1 text-[10px]"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button
+                                    onClick={() => setSelectedCertPlayer(player)}
+                                    className="px-2 py-0.5 rounded bg-white/10 hover:bg-[#ff6a17] text-white/85 hover:text-[#0b0b0f] font-black uppercase tracking-wider transition-colors cursor-pointer"
+                                    title="View Official Player ID"
+                                  >
+                                    ID Pass
+                                  </button>
+
+                                  <div className="flex items-center gap-1">
+                                    {player.isAuthenticated && (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[9px]"
+                                        title="Verified Player"
+                                      >
+                                        ✓
+                                      </span>
+                                    )}
+                                    {isAuthorized && (
+                                      <>
+                                        <label
+                                          htmlFor={'direct-photo-' + player.id}
+                                          className="cursor-pointer p-1 rounded bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] transition-all"
+                                          title="Upload or change player photo"
+                                        >
+                                          <Camera className="w-3 h-3" />
+                                          <input
+                                            id={'direct-photo-' + player.id}
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => {
+                                              const file = e.target.files && e.target.files[0];
+                                              if (file) handleDirectPlayerPhoto(player, file);
+                                            }}
+                                          />
+                                        </label>
+
+                                        <button
+                                          onClick={() => setEnlargedPlayer(player)}
+                                          className="p-1 rounded bg-white/10 hover:bg-[#1d5bff] text-white transition-all cursor-pointer"
+                                          title="Edit & Position Player Photo"
+                                        >
+                                          <Edit3 className="w-3 h-3" />
+                                        </button>
+
+                                        <button
+                                          onClick={() => {
+                                            if (window.confirm(`Are you sure you want to remove ${player.name} from ${team.name}?`)) {
+                                              deletePlayer(team.id, player.id);
+                                            }
+                                          }}
+                                          className="p-1 rounded bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white transition-all cursor-pointer"
+                                          title="Delete Player from Squad"
+                                        >
+                                          <Trash2 className="w-3 h-3" />
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
                             </div>
-                            <div className="font-stadium text-[19px] leading-tight text-white truncate">
-                              {post.title || 'Club Highlight'}
+                          </HoloTiltCard>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            </section>
+
+            {/* REELS & VIDEOS SECTION — Directly on Warm Cream (4-Column Bold Color Frames) */}
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-baseline gap-3">
+                  <h3 className="font-stadium text-[38px] sm:text-[44px] leading-[0.88] text-[#0b0b0f] tracking-tight">
+                    REELS &amp; VIDEOS
+                  </h3>
+                  <span className="text-xs font-mono font-bold text-[#575252] hidden sm:inline">
+                    YOUTUBE &amp; INSTAGRAM HIGHLIGHTS
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {team.instagram && (
+                    <a
+                      href={team.instagram.startsWith('http') ? team.instagram : 'https://instagram.com/' + team.instagram.replace('@', '')}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3.5 py-1.5 rounded-full bg-[#ff2e88] hover:bg-[#0b0b0f] text-white border-2 border-[#0b0b0f] text-[11px] font-black uppercase inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>Instagram</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {team.facebook && (
+                    <a
+                      href={team.facebook.startsWith('http') ? team.facebook : 'https://facebook.com/' + team.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3.5 py-1.5 rounded-full bg-[#1d5bff] hover:bg-[#0b0b0f] text-white border-2 border-[#0b0b0f] text-[11px] font-black uppercase inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>Facebook</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {isAuthorized ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddVideoForm(v => !v)}
+                      className="px-3.5 py-1.5 rounded-full bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] text-[11px] font-black uppercase inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{showAddVideoForm ? 'Close' : 'Add Reel / Video'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal(team.id)}
+                      className="px-3.5 py-1.5 rounded-full bg-[#0b0b0f] hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] border-2 border-[#0b0b0f] text-[11px] font-black uppercase inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Video className="w-3.5 h-3.5" />
+                      <span>Captain Login to Post</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {isAuthorized && (showAddVideoForm || !team.socialFeed || team.socialFeed.length === 0) && (
+                <form onSubmit={handleAddTeamSocialPost} className="p-3.5 rounded-xl bg-white border-2 border-[#0b0b0f] shadow-[4px_4px_0px_#0b0b0f] space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <input
+                      type="url"
+                      required
+                      value={socialPostUrl}
+                      onChange={(e) => { setSocialPostUrl(e.target.value); setSocialPostError(''); }}
+                      placeholder="Paste YouTube video/Shorts or Instagram post/Reel URL..."
+                      className="sm:col-span-6 px-3 py-2 rounded-lg bg-[#f4efe6]/60 focus:bg-white border-2 border-[#0b0b0f]/25 focus:border-[#0b0b0f] text-xs text-[#0b0b0f] font-semibold placeholder-[#736e6e] outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={socialPostTitle}
+                      onChange={(e) => setSocialPostTitle(e.target.value)}
+                      placeholder="Headline e.g. LAST BALL SIX, MATCHDAY HYPE..."
+                      className="sm:col-span-4 px-3 py-2 rounded-lg bg-[#f4efe6]/60 focus:bg-white border-2 border-[#0b0b0f]/25 focus:border-[#0b0b0f] text-xs text-[#0b0b0f] font-semibold placeholder-[#736e6e] outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="sm:col-span-2 px-3 py-2 rounded-lg bg-[#ff6a17] hover:bg-[#0b0b0f] text-[#0b0b0f] hover:text-white border-2 border-[#0b0b0f] text-xs font-black uppercase flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Clip</span>
+                    </button>
+                  </div>
+                  {socialPostError && (
+                    <p className="text-[11px] text-rose-600 font-bold">{socialPostError}</p>
+                  )}
+                </form>
+              )}
+
+              {team.socialFeed && team.socialFeed.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {team.socialFeed.map((post, idx) => {
+                    const yt = parseYouTubeUrl(post.url);
+                    const ig = parseInstagramUrl(post.url);
+                    const frameColors = ['#1d5bff', '#1d5bff', '#ff6a17', '#ff6a17', '#7c2ae8', '#ff2e88'];
+                    const frameBg = frameColors[idx % frameColors.length];
+                    return (
+                      <div
+                        key={post.id}
+                        className="rounded-2xl p-[6px] shadow-[0_10px_24px_-10px_rgba(11,11,15,0.35)] flex flex-col justify-between transition-transform hover:-translate-y-1"
+                        style={{ backgroundColor: frameBg }}
+                      >
+                        <div className="rounded-xl overflow-hidden bg-[#0b0b0f] flex-1 flex flex-col justify-between">
+                          {/* Bold Poster Headline Header Inside Frame (Matches Mockup) */}
+                          <div className="px-3 py-2 bg-[#0b0b0f] flex items-center justify-between gap-2 border-b border-white/10">
+                            <div className="font-stadium text-[22px] leading-none text-white truncate">
+                              {post.title || 'MATCHDAY HYPE'}
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <a
+                                href={post.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1 rounded bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] transition-colors"
+                                title="Open Original Post"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                              {isAuthorized && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveTeamSocialPost(post.id)}
+                                  className="p-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white transition-colors cursor-pointer"
+                                  title="Remove from feed"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              )}
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          {yt ? (
+                            <div className="relative aspect-video bg-black">
+                              <iframe
+                                src={yt.embedUrl}
+                                title={post.title || 'YouTube Highlight'}
+                                className="w-full h-full"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                                loading="lazy"
+                              />
+                            </div>
+                          ) : ig ? (
+                            <div className="relative h-[340px] bg-white overflow-hidden">
+                              <iframe
+                                src={ig.embedUrl}
+                                title={post.title || 'Instagram Post'}
+                                className="w-full h-full border-0"
+                                scrolling="no"
+                                loading="lazy"
+                              />
+                            </div>
+                          ) : (
                             <a
                               href={post.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-1.5 rounded-lg bg-white/10 hover:bg-[#ff6a17] text-white hover:text-[#0b0b0f] transition-colors"
-                              title="Open Original Post"
+                              className="h-40 flex flex-col items-center justify-center gap-2 bg-white/5 hover:bg-white/10 transition-colors p-4 text-center"
                             >
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              <ExternalLink className="w-5 h-5 text-[#ff6a17]" />
+                              <span className="text-xs font-bold text-white">Open Post</span>
                             </a>
-                            {isAuthorized && (
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveTeamSocialPost(post.id)}
-                                className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white transition-colors cursor-pointer"
-                                title="Remove from feed"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="py-8 px-4 rounded-xl border-2 border-dashed border-[#0b0b0f]/25 bg-[#f4efe6]/60 text-center space-y-2">
-                <p className="font-stadium text-[24px] text-[#0b0b0f] leading-none">
-                  No match reels or highlight videos added yet
-                </p>
-                <p className="text-xs font-semibold text-[#575252] max-w-md mx-auto">
-                  {isAuthorized
-                    ? 'Paste a YouTube highlight link or Instagram Reel link above so fans and visiting teams can watch your best moments right on your profile.'
-                    : `Captains for ${team.name} can log in to showcase YouTube highlights and Instagram Reels here.`}
-                </p>
-              </div>
-            )}
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    { title: 'LAST BALL SIX', color: '#1d5bff', sub: 'Paste a YouTube highlight link' },
+                    { title: 'MATCH HIGHLIGHTS', color: '#1d5bff', sub: 'Showcase big batting & bowling spells' },
+                    { title: 'MATCHDAY HYPE', color: '#ff6a17', sub: 'Embed your Instagram Reels' },
+                    { title: 'BEST CATCHES', color: '#ff6a17', sub: 'Share top fielding moments' },
+                  ].map((slot) => (
+                    <button
+                      key={slot.title}
+                      type="button"
+                      onClick={() => {
+                        if (isAuthorized) {
+                          setShowAddVideoForm(true);
+                        } else {
+                          openAuthModal(team.id);
+                        }
+                      }}
+                      className="rounded-2xl p-[6px] text-left group cursor-pointer transition-transform hover:-translate-y-1 shadow-[0_10px_24px_-10px_rgba(11,11,15,0.28)]"
+                      style={{ backgroundColor: slot.color }}
+                    >
+                      <div className="rounded-xl bg-[#0b0b0f] px-4 py-5 h-36 flex flex-col justify-between relative overflow-hidden">
+                        <div className="pointer-events-none absolute inset-0 poster-halftone-light opacity-15" />
+                        <div className="relative z-10 font-stadium text-[24px] leading-none text-white group-hover:text-[#ff6a17] transition-colors">
+                          {slot.title}
+                        </div>
+                        <div className="relative z-10 flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-medium text-white/65">{slot.sub}</span>
+                          <span className="w-8 h-8 rounded-full bg-white/15 group-hover:bg-[#ff6a17] text-white group-hover:text-[#0b0b0f] flex items-center justify-center shrink-0 transition-colors">
+                            <Plus className="w-4 h-4" />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
-        </div>
-      )}
+        )}
 
       {/* TAB 2: TEAM OVERVIEW & CAPTAIN */}
       {activeTabKey === 'overview' && (
@@ -1621,6 +1636,7 @@ export const TeamProfilePage: React.FC<Props> = ({ team, onBack, onSelectTeam })
           </div>
         </div>
       )}
+      </div>
 
       {/* ENLARGED PLAYER DETAIL PROFILE MODAL */}
       {enlargedPlayer && (
