@@ -242,17 +242,17 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Right 5 Cols: Dual Bowler vs. Batter Die-Cut Action Showdown */}
-              <div className="lg:col-span-5 relative hidden lg:flex items-end justify-end min-h-[320px]">
-                {/* Complementary Fast Bowler Figure Left-Back */}
+              {/* Right 5 Cols: Balanced Bowler-at-Stumps & Batter Die-Cut Action Showdown */}
+              <div className="lg:col-span-5 relative hidden lg:flex items-end justify-end gap-2 min-h-[320px]">
+                {/* Crisp Fast Bowler & Stumps Cutout (Same White Sticker Outline + Poster Shadow as Batter) */}
                 <img
-                  src="/cricket-action/bowler-action.png"
+                  src="/cricket-action/bowler-stumps.png"
                   alt="T20 Fast Bowler Action"
                   style={{
                     filter:
-                      'drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(6px 6px 0 #0b0b0f)',
+                      'drop-shadow(3px 0 0 #ffffff) drop-shadow(-3px 0 0 #ffffff) drop-shadow(0 3px 0 #ffffff) drop-shadow(0 -3px 0 #ffffff) drop-shadow(7px 7px 0 #0b0b0f)',
                   }}
-                  className="pointer-events-none select-none h-[310px] w-auto object-contain -mb-14 -mr-14 opacity-95"
+                  className="pointer-events-none select-none h-[285px] xl:h-[315px] w-auto object-contain -mb-10 -mr-4"
                 />
                 {/* Lead Batter Figure Right-Front */}
                 <img
@@ -262,7 +262,7 @@ export const HomePage: React.FC = () => {
                     filter:
                       'drop-shadow(3px 0 0 #ffffff) drop-shadow(-3px 0 0 #ffffff) drop-shadow(0 3px 0 #ffffff) drop-shadow(0 -3px 0 #ffffff) drop-shadow(8px 8px 0 #0b0b0f)',
                   }}
-                  className="pointer-events-none select-none relative z-10 h-[375px] w-auto object-contain -mt-16 -mb-14 translate-x-2"
+                  className="pointer-events-none select-none relative z-10 h-[350px] xl:h-[375px] w-auto object-contain -mt-16 -mb-12 translate-x-2 shrink-0"
                 />
               </div>
             </div>
