@@ -205,20 +205,6 @@ export const HomePage: React.FC = () => {
               </span>
             </div>
 
-            {/* Tilted Title Sponsor Peel Sticker (Ruchi Restaurant & Catering) */}
-            <div className="sm:absolute sm:top-6 sm:right-6 lg:top-8 lg:right-8 z-20 mb-5 sm:mb-0 inline-flex sm:flex flex-col items-center gap-1.5 bg-[#0b0b0f] text-white px-4 py-2.5 rounded-xl border-2 border-[#0b0b0f] shadow-[5px_5px_0px_rgba(11,11,15,0.45)] rotate-[3deg] hover:rotate-0 transition-transform">
-              <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#ff6a17]">
-                Presented by Title Sponsor
-              </span>
-              <div className="bg-white px-3 py-1 rounded-md">
-                <img
-                  src="/images/ruchi-sponsor.png"
-                  alt="Ruchi Restaurant & Catering"
-                  className="h-7 sm:h-8 w-auto object-contain"
-                />
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
               {/* Left 7 Cols: Giant Condensed Festival Headline & CTAs */}
               <div className="lg:col-span-7 relative z-10">

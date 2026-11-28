@@ -80,15 +80,15 @@ export const RuchiNavbar: React.FC = () => {
             </div>
           </button>
 
-          <div className="hidden xl:flex items-center gap-2 pl-3.5 border-l border-white/15">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-white/45">
+          <div className="hidden sm:flex items-center gap-2.5 pl-3.5 border-l border-white/15">
+            <span className="text-[10px] font-black uppercase tracking-widest text-white/50">
               By
             </span>
-            <span className="bg-white px-2 py-0.5 rounded-md shadow-xs">
+            <span className="h-10 bg-white px-3 py-1 rounded-lg shadow-[0_0_16px_rgba(255,255,255,0.18)] flex items-center justify-center">
               <img
                 src="/images/ruchi-sponsor.png"
                 alt="Ruchi"
-                className="h-4 w-auto object-contain"
+                className="h-7 w-auto object-contain"
               />
             </span>
           </div>
