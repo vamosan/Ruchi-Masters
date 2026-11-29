@@ -676,8 +676,10 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return currentUser.role === 'admin';
   };
 
+  const ADMIN_PASSCODE = '772807';
+
   const loginAsAdmin = (passcode?: string): boolean => {
-    if (passcode && passcode.trim() === 'admin123') {
+    if (passcode && passcode.trim() === ADMIN_PASSCODE) {
       const adminUser: AuthUser = {
         role: 'admin',
         name: 'Tournament Super Admin'
@@ -699,7 +701,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (cleanPin.length < 4) return false;
 
     const hasExistingPin = Boolean(targetTeam.passcode || targetTeam.isPinSet);
-    const isAdminOverride = Boolean(adminOverrideCode && adminOverrideCode.trim() === 'admin123');
+    const isAdminOverride = Boolean(adminOverrideCode && adminOverrideCode.trim() === ADMIN_PASSCODE);
     const canModifyPin =
       !hasExistingPin ||
       currentUser.role === 'admin' ||
